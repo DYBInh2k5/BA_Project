@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OMN Retail ERP &amp; POS — Enterprise Sales Platform</title>
+  <title>Ledger &amp; Till — Retail ERP &amp; Point of Sale</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -11,18 +11,37 @@
   <div id="auth-screen" class="auth-wrapper">
     <div class="auth-shell">
       <div class="auth-hero">
-        <div class="brand-lg">🏪 OMN Retail ERP</div>
-        <h1>Hệ thống Quản lý Bán hàng &amp; Kho vận Toàn diện</h1>
-        <p>Nền tảng POS đa hóa đơn, quản trị tồn kho thời gian thực, tích hợp cổng thanh toán Stripe, chăm sóc khách hàng Loyalty và báo cáo tài chính Excel/PDF.</p>
-        <div class="hero-badges">
-          <span class="hero-pill">⚡ Multi-Tab POS</span>
-          <span class="hero-pill">💳 Stripe Ready</span>
-          <span class="hero-pill">📦 Real-time Inventory</span>
-          <span class="hero-pill">📊 Excel / PDF Reports</span>
+        <div class="auth-brand">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+          <span>Ledger &amp; Till</span>
+        </div>
+        <h1>Enterprise Retail ERP &amp; Point of Sale</h1>
+        <p>Nền tảng quản trị bán lẻ và kho vận chuẩn tài chính. Theo dõi doanh thu thời gian thực, thanh toán đa kênh qua Stripe và kiểm soát tồn kho chính xác.</p>
+        <div class="auth-specs">
+          <div class="spec-item">
+            <span class="spec-dot"></span>
+            <span>Multi-Tab POS &amp; Quick Cash</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-dot"></span>
+            <span>Stripe Payment Gateway</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-dot"></span>
+            <span>Real-time Inventory &amp; Valuation</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-dot"></span>
+            <span>Excel &amp; PDF Financial Reports</span>
+          </div>
         </div>
       </div>
+
       <div class="auth-card">
-        <h3>Đăng nhập hệ thống</h3>
+        <div class="auth-card-head">
+          <h2>Truy cập hệ thống</h2>
+          <p class="muted-sm">Đăng nhập bằng tài khoản nhân viên hoặc khởi tạo quản trị viên.</p>
+        </div>
         <div class="tabs">
           <button id="tab-login" class="tab active" type="button">Đăng nhập</button>
           <button id="tab-register" class="tab" type="button">Đăng ký Admin</button>
@@ -44,36 +63,71 @@
     </div>
   </div>
 
-  <!-- MAIN APP -->
+  <!-- MAIN WORKSPACE -->
   <div id="app-screen" class="app-layout hidden">
     <aside class="sidebar">
       <div class="brand-box">
-        <div class="brand-logo">🏪</div>
+        <div class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+        </div>
         <div>
-          <div class="brand-name">OMN Retail</div>
-          <div class="brand-sub">Enterprise POS &amp; ERP</div>
+          <div class="brand-name">Ledger &amp; Till</div>
+          <div class="brand-sub">Retail ERP &amp; POS</div>
         </div>
       </div>
 
       <nav class="nav">
-        <div class="nav-group">KINH DOANH</div>
-        <button class="nav-btn active" data-view="dashboard">📊 Tổng quan</button>
-        <button class="nav-btn" data-view="pos">🛒 Bán hàng (POS)</button>
-        <button class="nav-btn" data-view="orders">🧾 Đơn hàng</button>
+        <div class="nav-group">OPERATIONS</div>
+        <button class="nav-btn active" data-view="dashboard" data-group="Operations" data-label="Tổng quan">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Tổng quan</span>
+        </button>
+        <button class="nav-btn" data-view="pos" data-group="Operations" data-label="Bán hàng (POS)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+          <span>Bán hàng (POS)</span>
+        </button>
+        <button class="nav-btn" data-view="orders" data-group="Operations" data-label="Đơn hàng">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <span>Đơn hàng</span>
+        </button>
 
-        <div class="nav-group">KHO &amp; DANH MỤC</div>
-        <button class="nav-btn" data-view="products">📦 Sản phẩm</button>
-        <button class="nav-btn" data-view="inventory">🏭 Kho hàng &amp; Kiểm kê</button>
-        <button class="nav-btn" data-view="suppliers">🏢 Nhà cung cấp</button>
+        <div class="nav-group">CATALOG &amp; STOCK</div>
+        <button class="nav-btn" data-view="products" data-group="Catalog &amp; Stock" data-label="Sản phẩm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>Sản phẩm</span>
+        </button>
+        <button class="nav-btn" data-view="inventory" data-group="Catalog &amp; Stock" data-label="Kho hàng &amp; Kiểm kê">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Kho hàng &amp; Kiểm kê</span>
+        </button>
+        <button class="nav-btn" data-view="suppliers" data-group="Catalog &amp; Stock" data-label="Nhà cung cấp">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <span>Nhà cung cấp</span>
+        </button>
 
-        <div class="nav-group">KHÁCH HÀNG &amp; KM</div>
-        <button class="nav-btn" data-view="customers">👥 Khách hàng &amp; Loyalty</button>
-        <button class="nav-btn" data-view="promotions">🎁 Khuyến mãi</button>
+        <div class="nav-group">GROWTH</div>
+        <button class="nav-btn" data-view="customers" data-group="Growth" data-label="Khách hàng &amp; Loyalty">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Khách hàng &amp; Loyalty</span>
+        </button>
+        <button class="nav-btn" data-view="promotions" data-group="Growth" data-label="Khuyến mãi">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          <span>Khuyến mãi</span>
+        </button>
 
-        <div class="nav-group">BÁO CÁO &amp; HỆ THỐNG</div>
-        <button class="nav-btn" data-view="reports">📈 Báo cáo &amp; Export</button>
-        <button class="nav-btn" data-view="users">🛡️ Nhân viên &amp; Quyền</button>
-        <button class="nav-btn" data-view="audit">📜 Nhật ký hệ thống</button>
+        <div class="nav-group">SYSTEM</div>
+        <button class="nav-btn" data-view="reports" data-group="System" data-label="Báo cáo &amp; Export">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Báo cáo &amp; Export</span>
+        </button>
+        <button class="nav-btn" data-view="users" data-group="System" data-label="Nhân viên &amp; Quyền">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Nhân viên &amp; Quyền</span>
+        </button>
+        <button class="nav-btn" data-view="audit" data-group="System" data-label="Nhật ký hệ thống">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Nhật ký hệ thống</span>
+        </button>
       </nav>
 
       <div class="user-box">
@@ -85,14 +139,14 @@
     <main class="main-content">
       <header class="topbar">
         <div class="topbar-left">
-          <h2 id="view-title">📊 Tổng quan</h2>
-          <span id="stripe-badge" class="pill info">💳 Stripe Test</span>
+          <div id="view-breadcrumb" class="breadcrumb">Operations / <strong>Tổng quan</strong></div>
+          <span id="stripe-badge" class="pill info">Stripe Test</span>
         </div>
         <div class="topbar-actions">
-          <button id="seed-btn" class="btn outline sm" type="button">✨ Dữ liệu mẫu</button>
-          <button id="alert-bell-btn" class="btn outline sm" type="button">🔔 Cảnh báo <span id="alert-count" class="pill danger">0</span></button>
-          <button id="theme-toggle" class="btn outline sm" type="button">🌓 Giao diện</button>
-          <span id="health-badge" class="badge">Checking...</span>
+          <button id="seed-btn" class="btn outline sm" type="button">Dữ liệu mẫu</button>
+          <button id="alert-bell-btn" class="btn outline sm" type="button">Cảnh báo tồn <span id="alert-count" class="pill warning">0</span></button>
+          <button id="theme-toggle" class="btn outline sm" type="button" title="Chuyển chế độ Sáng/Tối">Chế độ tối</button>
+          <span id="health-badge" class="badge"><span class="dot"></span> API: Checking</span>
         </div>
       </header>
 
@@ -104,7 +158,7 @@
         <div class="charts-grid">
           <div class="panel">
             <div class="panel-head">
-              <h3>Biểu đồ doanh thu 7 ngày gần nhất</h3>
+              <h3>Doanh thu 7 ngày gần nhất</h3>
               <span class="muted-sm">Đơn vị: VNĐ</span>
             </div>
             <div id="chart-revenue" class="chart-box"></div>
@@ -118,12 +172,12 @@
         </div>
         <div class="charts-grid">
           <div class="panel">
-            <div class="panel-head"><h3>🏆 Top sản phẩm bán chạy</h3></div>
-            <div id="dashboard-top-products"></div>
+            <div class="panel-head"><h3>Top sản phẩm bán chạy</h3></div>
+            <div id="dashboard-top-products" class="table-wrap"></div>
           </div>
           <div class="panel">
-            <div class="panel-head"><h3>⚠️ Cảnh báo tồn kho thấp / hết hàng</h3></div>
-            <div id="low-stock-list"></div>
+            <div class="panel-head"><h3>Cảnh báo tồn kho thấp / hết hàng</h3></div>
+            <div id="low-stock-list" class="table-wrap"></div>
           </div>
         </div>
       </section>
@@ -133,7 +187,7 @@
         <div class="pos-layout">
           <div class="panel pos-left">
             <div class="toolbar">
-              <input type="text" id="pos-search" placeholder="🔍 [F2] Tìm tên, mã SKU hoặc quét mã vạch..." />
+              <input type="text" id="pos-search" placeholder="[F2] Tìm tên sản phẩm, mã SKU hoặc quét mã vạch..." />
             </div>
             <div id="pos-cat-pills" class="cat-pills">
               <button class="cat-pill active" data-cat="" type="button">Tất cả</button>
@@ -165,11 +219,11 @@
               <div id="pos-promo-info" class="muted-sm"></div>
               <label>Phương thức thanh toán
                 <select id="pos-payment">
-                  <option value="cash">💵 Tiền mặt</option>
-                  <option value="card">💳 Thẻ ngân hàng (POS)</option>
-                  <option value="stripe">⚡ Cổng thanh toán Stripe</option>
-                  <option value="transfer">🏦 Chuyển khoản QR</option>
-                  <option value="ewallet">📱 Ví điện tử</option>
+                  <option value="cash">Tiền mặt</option>
+                  <option value="card">Thẻ ngân hàng (POS)</option>
+                  <option value="stripe">Cổng thanh toán Stripe</option>
+                  <option value="transfer">Chuyển khoản QR</option>
+                  <option value="ewallet">Ví điện tử</option>
                 </select>
               </label>
               <div id="cash-received-wrap">
@@ -185,7 +239,7 @@
                 </div>
               </div>
               <div id="pos-summary" class="pos-summary"></div>
-              <button id="pos-checkout" class="btn primary full lg" type="button">💳 Thanh toán &amp; In hóa đơn</button>
+              <button id="pos-checkout" class="btn primary full lg" type="button">Thanh toán &amp; In hóa đơn</button>
             </div>
           </div>
         </div>
@@ -205,11 +259,11 @@
             <select id="ord-pay-filter">
               <option value="">Tất cả thanh toán</option>
               <option value="cash">Tiền mặt</option>
-              <option value="card">Thẻ</option>
+              <option value="card">Thẻ / Stripe</option>
               <option value="transfer">Chuyển khoản</option>
               <option value="ewallet">Ví điện tử</option>
             </select>
-            <button id="ord-refresh" class="btn outline sm" type="button">🔄 Tải lại</button>
+            <button id="ord-refresh" class="btn outline sm" type="button">Tải lại</button>
           </div>
           <div id="orders-table" class="table-wrap"></div>
         </div>
@@ -219,7 +273,7 @@
       <section id="view-products" class="view hidden">
         <div class="panel">
           <div class="toolbar">
-            <input type="text" id="prod-search" placeholder="🔍 Tìm theo mã, tên, barcode..." />
+            <input type="text" id="prod-search" placeholder="Tìm theo mã SKU, tên sản phẩm, barcode..." />
             <select id="prod-cat-filter">
               <option value="">Tất cả danh mục</option>
               <option value="beverage">Đồ uống</option>
@@ -241,13 +295,13 @@
         <div class="stats-grid" id="inv-valuation-cards"></div>
         <div class="panel">
           <div class="sub-tabs">
-            <button class="sub-tab active" data-invtab="stock" type="button">📦 Tồn kho hiện tại</button>
-            <button class="sub-tab" data-invtab="action" type="button">🔄 Nhập / Xuất / Kiểm kê</button>
-            <button class="sub-tab" data-invtab="movements" type="button">📜 Lịch sử biến động</button>
+            <button class="sub-tab active" data-invtab="stock" type="button">Tồn kho hiện tại</button>
+            <button class="sub-tab" data-invtab="action" type="button">Nhập / Xuất / Kiểm kê</button>
+            <button class="sub-tab" data-invtab="movements" type="button">Lịch sử biến động</button>
           </div>
           <div id="inv-tab-stock">
             <div class="toolbar">
-              <input type="text" id="inv-search" placeholder="🔍 Tìm sản phẩm trong kho..." />
+              <input type="text" id="inv-search" placeholder="Tìm sản phẩm trong kho..." />
               <select id="inv-status-filter">
                 <option value="">Tất cả trạng thái tồn</option>
                 <option value="low_stock">Sắp hết hàng</option>
@@ -283,7 +337,7 @@
       <section id="view-suppliers" class="view hidden">
         <div class="panel">
           <div class="toolbar">
-            <input type="text" id="sup-search" placeholder="🔍 Tìm nhà cung cấp..." />
+            <input type="text" id="sup-search" placeholder="Tìm nhà cung cấp..." />
             <button id="btn-open-supplier-modal" class="btn primary sm" type="button">+ Thêm nhà cung cấp</button>
           </div>
           <div id="suppliers-table" class="table-wrap"></div>
@@ -294,7 +348,7 @@
       <section id="view-customers" class="view hidden">
         <div class="panel">
           <div class="toolbar">
-            <input type="text" id="cust-search" placeholder="🔍 Tìm tên, SĐT, mã KH..." />
+            <input type="text" id="cust-search" placeholder="Tìm tên, SĐT, mã KH..." />
             <select id="cust-tier-filter">
               <option value="">Tất cả hạng</option>
               <option value="bronze">Bronze</option>
@@ -313,7 +367,7 @@
       <section id="view-promotions" class="view hidden">
         <div class="panel">
           <div class="toolbar">
-            <input type="text" id="promo-search" placeholder="🔍 Tìm mã hoặc tên chương trình..." />
+            <input type="text" id="promo-search" placeholder="Tìm mã hoặc tên chương trình..." />
             <button id="btn-open-promo-modal" class="btn primary sm" type="button">+ Tạo khuyến mãi</button>
           </div>
           <div id="promotions-table" class="table-wrap"></div>
@@ -330,9 +384,9 @@
               <option value="day">Theo ngày</option>
               <option value="month">Theo tháng</option>
             </select>
-            <button id="rep-run" class="btn primary sm" type="button">📊 Xem báo cáo</button>
-            <button id="rep-export-excel" class="btn outline sm" type="button">📥 Xuất Excel</button>
-            <button id="rep-export-pdf" class="btn outline sm" type="button">📄 Xuất PDF</button>
+            <button id="rep-run" class="btn primary sm" type="button">Xem báo cáo</button>
+            <button id="rep-export-excel" class="btn outline sm" type="button">Xuất Excel</button>
+            <button id="rep-export-pdf" class="btn outline sm" type="button">Xuất PDF</button>
           </div>
           <div id="report-summary" class="stats-grid"></div>
           <div id="report-table" class="table-wrap"></div>
@@ -355,7 +409,7 @@
         <div class="panel">
           <div class="toolbar">
             <h3>Nhật ký thao tác hệ thống</h3>
-            <button id="audit-refresh" class="btn outline sm" type="button">🔄 Tải lại</button>
+            <button id="audit-refresh" class="btn outline sm" type="button">Tải lại</button>
           </div>
           <div id="audit-table" class="table-wrap"></div>
         </div>
@@ -368,7 +422,7 @@
     <div class="modal">
       <div class="modal-header">
         <h3 id="modal-title">Chi tiết</h3>
-        <button id="modal-close" class="btn outline sm" type="button">✕</button>
+        <button id="modal-close" class="btn outline sm" type="button">Đóng</button>
       </div>
       <div id="modal-body" class="modal-body"></div>
     </div>

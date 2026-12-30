@@ -20,7 +20,7 @@ describe('Sales Management System API & Models', () => {
     const htmlRes = await request(app).get('/');
     expect(htmlRes.statusCode).toBe(200);
     expect(htmlRes.headers['content-type']).toMatch(/html/);
-    expect(htmlRes.text).toContain('OMN Retail ERP');
+    expect(htmlRes.text).toContain('Ledger &amp; Till');
 
     const cssRes = await request(app).get('/styles.css');
     expect(cssRes.statusCode).toBe(200);

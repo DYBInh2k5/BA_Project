@@ -53,10 +53,12 @@ document.getElementById('modal-backdrop').addEventListener('click', (e) => {
   if (e.target.id === 'modal-backdrop') closeModal();
 });
 
-if (localStorage.getItem('sms_theme') === 'light') document.body.classList.add('light');
+if (localStorage.getItem('sms_theme') === 'dark') document.body.classList.add('dark');
 document.getElementById('theme-toggle').addEventListener('click', () => {
-  document.body.classList.toggle('light');
-  localStorage.setItem('sms_theme', document.body.classList.contains('light') ? 'light' : 'dark');
+  document.body.classList.toggle('dark');
+  const isDark = document.body.classList.contains('dark');
+  localStorage.setItem('sms_theme', isDark ? 'dark' : 'light');
+  document.getElementById('theme-toggle').textContent = isDark ? 'Chế độ sáng' : 'Chế độ tối';
 });
 
 document.addEventListener('keydown', (e) => {
@@ -138,7 +140,11 @@ function switchView(view) {
   document.querySelectorAll('.view').forEach((v) => v.classList.add('hidden'));
   document.getElementById(`view-${view}`).classList.remove('hidden');
   const activeBtn = document.querySelector(`.nav-btn[data-view="${view}"]`);
-  if (activeBtn) document.getElementById('view-title').textContent = activeBtn.textContent;
+  if (activeBtn) {
+    const group = activeBtn.dataset.group || 'Operations';
+    const label = activeBtn.dataset.label || activeBtn.textContent.trim();
+    document.getElementById('view-breadcrumb').innerHTML = `${esc(group)} / <strong>${esc(label)}</strong>`;
+  }
   loadView(view);
 }
 
@@ -172,10 +178,10 @@ async function checkHealth() {
   try {
     const h = await api('/health');
     const badge = document.getElementById('health-badge');
-    badge.textContent = `API: ${h.status}`;
+    badge.innerHTML = `<span class="dot"></span> API: ${esc(h.status)}`;
     badge.classList.add('ok');
   } catch {
-    document.getElementById('health-badge').textContent = 'Offline';
+    document.getElementById('health-badge').innerHTML = '<span class="dot"></span> API: Offline';
   }
 }
 
@@ -183,7 +189,7 @@ async function checkStripeConfig() {
   try {
     const res = await api('/payments/config');
     const b = document.getElementById('stripe-badge');
-    b.textContent = `💳 Stripe (${res.data.mode === 'live' ? 'Live' : 'Test'})`;
+    b.textContent = `Stripe (${res.data.mode === 'live' ? 'Live' : 'Test'})`;
   } catch { /* ignore */ }
 }
 
@@ -208,25 +214,26 @@ function renderBarChart(containerId, items) {
     return;
   }
   const max = Math.max(...items.map((i) => i.revenue ?? i.totalRevenue ?? 0), 1);
-  const w = 440;
-  const h = 175;
-  const barW = Math.max(22, Math.min(46, Math.floor((w - 40) / items.length) - 10));
+  const w = 460;
+  const h = 180;
+  const barW = Math.max(22, Math.min(44, Math.floor((w - 50) / items.length) - 12));
+  const gridLines = [35, 70, 105, 140].map((y) => `<line x1="16" y1="${y}" x2="${w - 16}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />`).join('');
   const bars = items
     .map((item, idx) => {
       const val = item.revenue ?? item.totalRevenue ?? 0;
-      const barH = Math.max(8, Math.round((val / max) * 115));
-      const x = 24 + idx * (barW + 14);
-      const y = 135 - barH;
+      const barH = Math.max(6, Math.round((val / max) * 105));
+      const x = 28 + idx * (barW + 14);
+      const y = 140 - barH;
       return `
         <g>
           <title>${esc(item._id)}: ${fmt(val)}</title>
-          <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="5" fill="#3b82f6"></rect>
-          <text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" fill="#94a3b8" font-size="9">${Math.round(val / 1000)}k</text>
-          <text x="${x + barW / 2}" y="155" text-anchor="middle" fill="#94a3b8" font-size="10">${esc(String(item._id).slice(5))}</text>
+          <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="4" fill="#2563eb"></rect>
+          <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" fill="#64748b" font-size="10">${Math.round(val / 1000)}k</text>
+          <text x="${x + barW / 2}" y="160" text-anchor="middle" fill="#64748b" font-size="10">${esc(String(item._id).slice(5))}</text>
         </g>`;
     })
     .join('');
-  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="180">${bars}</svg>`;
+  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="185">${gridLines}${bars}</svg>`;
 }
 
 function renderPaymentChart(containerId, breakdown) {

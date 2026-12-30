@@ -270,7 +270,7 @@ function showReceiptModal(order) {
       <div class="center">Cảm ơn quý khách &amp; Hẹn gặp lại!</div>
     </div>
     <div style="margin-top:1rem;display:flex;justify-content:flex-end;gap:.5rem;">
-      <button id="btn-print-receipt" class="btn primary" type="button">🖨️ In hóa đơn</button>
+      <button id="btn-print-receipt" class="btn primary" type="button">In hóa đơn</button>
     </div>
   `);
   document.getElementById('btn-print-receipt').addEventListener('click', () => window.print());
@@ -294,7 +294,7 @@ async function loadOrders() {
             <td>${esc(o.paymentMethod)}</td>
             <td><span class="pill ${o.status === 'completed' ? 'success' : o.status === 'cancelled' || o.status === 'refunded' ? 'danger' : 'warning'}">${esc(o.status)}</span></td>
             <td>
-              <button class="btn outline sm" data-print-ord="${o._id}">🧾</button>
+              <button class="btn outline sm" data-print-ord="${o._id}">Hóa đơn</button>
               ${o.status === 'pending' ? `<button class="btn success sm" data-confirm-ord="${o._id}">Xác nhận</button>` : ''}
               ${o.status === 'completed' ? `<button class="btn danger sm" data-refund-ord="${o._id}">Hoàn tiền</button>` : ''}
             </td>
