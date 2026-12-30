@@ -192,9 +192,10 @@ function showReceiptModal(order) {
       <div class="center">Cảm ơn quý khách &amp; Hẹn gặp lại!</div>
     </div>
     <div style="margin-top:1rem;display:flex;justify-content:flex-end;gap:.5rem;">
-      <button class="btn primary" onclick="window.print()" type="button">🖨️ In hóa đơn</button>
+      <button id="btn-print-receipt" class="btn primary" type="button">🖨️ In hóa đơn</button>
     </div>
   `);
+  document.getElementById('btn-print-receipt').addEventListener('click', () => window.print());
 }
 
 // ===== ORDERS MODULE =====
@@ -686,3 +687,7 @@ async function loadAuditLogs() {
   }
 }
 document.getElementById('audit-refresh').addEventListener('click', loadAuditLogs);
+
+if (state.token && state.user) {
+  enterApp();
+}

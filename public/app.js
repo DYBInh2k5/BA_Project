@@ -285,7 +285,3 @@ async function loadDashboard() {
     showToast(err.message, true);
   }
 }
-
-if (state.token && state.user) {
-  enterApp();
-}
