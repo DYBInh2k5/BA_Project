@@ -49,9 +49,9 @@ router.post('/', authenticateToken, requireRole('admin'), async (req, res) => {
     }
 
     const sampleCustomers = [
-      { firstName: 'An', lastName: 'Nguyễn Văn', phone: '0909111222', email: 'an.nguyen@example.com', membershipTier: 'gold', loyaltyPoints: 650, totalSpent: 12500000, totalOrders: 14 },
-      { firstName: 'Bình', lastName: 'Trần Thị', phone: '0909333444', email: 'binh.tran@example.com', membershipTier: 'silver', loyaltyPoints: 240, totalSpent: 4200000, totalOrders: 6 },
-      { firstName: 'Châu', lastName: 'Lê Minh', phone: '0909555666', email: 'chau.le@example.com', membershipTier: 'diamond', loyaltyPoints: 1850, totalSpent: 54000000, totalOrders: 38 }
+      { firstName: 'An', lastName: 'Nguyễn Văn', phone: '0909111222', email: 'an.nguyen@example.com', membershipTier: 'gold', loyaltyPoints: 650, totalSpent: 12500000, totalOrders: 14, createdBy: req.user.id },
+      { firstName: 'Bình', lastName: 'Trần Thị', phone: '0909333444', email: 'binh.tran@example.com', membershipTier: 'silver', loyaltyPoints: 240, totalSpent: 4200000, totalOrders: 6, createdBy: req.user.id },
+      { firstName: 'Châu', lastName: 'Lê Minh', phone: '0909555666', email: 'chau.le@example.com', membershipTier: 'diamond', loyaltyPoints: 1850, totalSpent: 54000000, totalOrders: 38, createdBy: req.user.id }
     ];
 
     const createdCustomers = [];
