@@ -86,12 +86,20 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
           <span>Bán hàng (POS)</span>
         </button>
+        <button class="nav-btn" data-view="shifts" data-group="Operations" data-label="Ca làm việc (Shifts)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Ca làm việc (Shifts)</span>
+        </button>
         <button class="nav-btn" data-view="orders" data-group="Operations" data-label="Đơn hàng">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
           <span>Đơn hàng</span>
         </button>
 
-        <div class="nav-group">CATALOG &amp; STOCK</div>
+        <div class="nav-group">SUPPLY CHAIN &amp; STOCK</div>
+        <button class="nav-btn" data-view="purchase-orders" data-group="Supply Chain" data-label="Nhập hàng (PO)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
+          <span>Nhập hàng (PO)</span>
+        </button>
         <button class="nav-btn" data-view="products" data-group="Catalog &amp; Stock" data-label="Sản phẩm">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
           <span>Sản phẩm</span>
@@ -115,7 +123,11 @@
           <span>Khuyến mãi</span>
         </button>
 
-        <div class="nav-group">SYSTEM</div>
+        <div class="nav-group">FINANCE &amp; SYSTEM</div>
+        <button class="nav-btn" data-view="finance" data-group="Finance" data-label="Thu chi &amp; Lãi lỗ (P&amp;L)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Thu chi &amp; Lãi lỗ (P&amp;L)</span>
+        </button>
         <button class="nav-btn" data-view="reports" data-group="System" data-label="Báo cáo &amp; Export">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
           <span>Báo cáo &amp; Export</span>
@@ -123,6 +135,10 @@
         <button class="nav-btn" data-view="users" data-group="System" data-label="Nhân viên &amp; Quyền">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span>Nhân viên &amp; Quyền</span>
+        </button>
+        <button class="nav-btn" data-view="settings" data-group="System" data-label="Cài đặt cửa hàng">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Cài đặt cửa hàng</span>
         </button>
         <button class="nav-btn" data-view="audit" data-group="System" data-label="Nhật ký hệ thống">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -414,6 +430,67 @@
           <div id="audit-table" class="table-wrap"></div>
         </div>
       </section>
+
+      <!-- 12. SHIFTS (POS CASHIER SHIFTS & Z-REPORT) -->
+      <section id="view-shifts" class="view hidden">
+        <div id="current-shift-panel" class="panel"></div>
+        <div class="panel">
+          <div class="panel-head"><h3>Lịch sử Ca làm việc &amp; Đối soát quỹ (Z-Report)</h3></div>
+          <div id="shifts-table" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 13. PURCHASE ORDERS -->
+      <section id="view-purchase-orders" class="view hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <select id="po-status-filter">
+              <option value="">Tất cả trạng thái</option>
+              <option value="ordered">Chờ nhập kho</option>
+              <option value="received">Đã nhập kho</option>
+              <option value="cancelled">Đã hủy</option>
+            </select>
+            <button id="btn-open-po-modal" class="btn primary sm" type="button">+ Tạo đơn nhập hàng (PO)</button>
+          </div>
+          <div id="po-table" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 14. FINANCE & P&L -->
+      <section id="view-finance" class="view hidden">
+        <div class="stats-grid" id="pnl-kpis"></div>
+        <div class="panel">
+          <div class="panel-head"><h3>Báo cáo Kết quả Kinh doanh (P&amp;L Statement - 30 ngày)</h3></div>
+          <div id="pnl-breakdown" class="table-wrap"></div>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <h3>Quản lý Phiếu chi Vận hành</h3>
+            <button id="btn-open-expense-modal" class="btn primary sm" type="button">+ Lập phiếu chi</button>
+          </div>
+          <div id="expenses-table" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 15. STORE SETTINGS -->
+      <section id="view-settings" class="view hidden">
+        <div class="panel">
+          <div class="panel-head"><h3>Cấu hình Cửa hàng, Thuế &amp; Chính sách Loyalty</h3></div>
+          <form id="settings-form" class="grid-form">
+            <label>Tên cửa hàng / Doanh nghiệp <input id="set-name" required /></label>
+            <label>Mã số thuế <input id="set-tax" /></label>
+            <label>Hotline <input id="set-phone" /></label>
+            <label>Email liên hệ <input id="set-email" type="email" /></label>
+            <label style="grid-column:1/-1;">Địa chỉ cửa hàng <input id="set-address" /></label>
+            <label>Thuế VAT mặc định (0.1 = 10%) <input id="set-vat" type="number" step="0.01" min="0" max="1" /></label>
+            <label>Tỷ lệ tích 1 điểm (VNĐ) <input id="set-earn" type="number" min="1000" /></label>
+            <label>Giá trị 1 điểm (VNĐ) <input id="set-redeem" type="number" min="100" /></label>
+            <label>Ngưỡng cảnh báo tồn thấp <input id="set-low" type="number" min="0" /></label>
+            <label style="grid-column:1/-1;">Chân trang hóa đơn (Receipt Footer) <input id="set-footer" /></label>
+            <div class="form-actions"><button type="submit" class="btn primary">Lưu cấu hình hệ thống</button></div>
+          </form>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -430,5 +507,6 @@
 
   <script src="/app.js"></script>
   <script src="/modules.js"></script>
+  <script src="/erp.js"></script>
 </body>
 </html>

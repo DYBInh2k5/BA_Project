@@ -9,6 +9,7 @@
     { "src": "/styles.css", "dest": "/public/styles.css" },
     { "src": "/app.js", "dest": "/public/app.js" },
     { "src": "/modules.js", "dest": "/public/modules.js" },
+    { "src": "/erp.js", "dest": "/public/erp.js" },
     { "src": "/(.*)", "dest": "/public/index.html" }
   ]
 }

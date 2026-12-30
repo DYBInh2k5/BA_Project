@@ -196,14 +196,18 @@ async function checkStripeConfig() {
 async function loadView(view) {
   if (view === 'dashboard') await loadDashboard();
   if (view === 'pos') { await loadProducts(); renderPOS(); }
+  if (view === 'shifts') await loadShifts();
   if (view === 'orders') await loadOrders();
+  if (view === 'purchase-orders') await loadPurchaseOrders();
   if (view === 'products') await loadProducts();
   if (view === 'inventory') await loadInventory();
   if (view === 'suppliers') await loadSuppliers();
   if (view === 'customers') await loadCustomers();
   if (view === 'promotions') await loadPromotions();
+  if (view === 'finance') await loadFinance();
   if (view === 'reports') initReports();
   if (view === 'users') await loadUsers();
+  if (view === 'settings') await loadSettings();
   if (view === 'audit') await loadAuditLogs();
 }
 

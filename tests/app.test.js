@@ -7,6 +7,9 @@ const app = require('../server');
 const Order = require('../models/Order');
 const Supplier = require('../models/Supplier');
 const Promotion = require('../models/Promotion');
+const PurchaseOrder = require('../models/PurchaseOrder');
+const Shift = require('../models/Shift');
+const Expense = require('../models/Expense');
 
 describe('Sales Management System API & Models', () => {
   test('GET /api/health returns 200 OK', async () => {
@@ -27,6 +30,9 @@ describe('Sales Management System API & Models', () => {
 
     const jsRes = await request(app).get('/modules.js');
     expect(jsRes.statusCode).toBe(200);
+
+    const erpRes = await request(app).get('/erp.js');
+    expect(erpRes.statusCode).toBe(200);
   });
 
   test('GET /api/unknown returns 404 JSON', async () => {
@@ -46,7 +52,12 @@ describe('Sales Management System API & Models', () => {
       '/api/reports/sales',
       '/api/users',
       '/api/audit',
-      '/api/payments/config'
+      '/api/payments/config',
+      '/api/purchase-orders',
+      '/api/shifts',
+      '/api/expenses',
+      '/api/settings',
+      '/api/reports/pnl'
     ];
     for (const ep of endpoints) {
       const res = await request(app).get(ep);
@@ -99,5 +110,34 @@ describe('Sales Management System API & Models', () => {
       createdBy: new mongoose.Types.ObjectId()
     });
     await expect(promo.validate()).resolves.toBeUndefined();
+  });
+
+  test('Enterprise models (PurchaseOrder, Shift, Expense) auto-generate codes and validate', async () => {
+    const uid = new mongoose.Types.ObjectId();
+    const po = new PurchaseOrder({
+      supplier: new mongoose.Types.ObjectId(),
+      supplierName: 'Test Supplier',
+      items: [{
+        product: new mongoose.Types.ObjectId(),
+        productCode: 'BEV001',
+        productName: 'Coca Cola',
+        quantity: 10,
+        unitCost: 8000,
+        totalCost: 80000
+      }],
+      createdBy: uid,
+      createdByName: 'Admin'
+    });
+    await expect(po.validate()).resolves.toBeUndefined();
+    expect(po.poNumber).toMatch(/^PO\d+/);
+    expect(po.totalAmount).toBe(80000);
+
+    const shift = new Shift({ cashier: uid, cashierName: 'Admin', openingCash: 1000000 });
+    await expect(shift.validate()).resolves.toBeUndefined();
+    expect(shift.shiftNumber).toMatch(/^SHF\d+/);
+
+    const exp = new Expense({ title: 'Rent', category: 'rent', amount: 5000000, createdBy: uid, createdByName: 'Admin' });
+    await expect(exp.validate()).resolves.toBeUndefined();
+    expect(exp.voucherNumber).toMatch(/^EXP\d+/);
   });
 });

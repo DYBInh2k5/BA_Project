@@ -4,6 +4,7 @@ const PDFDocument = require('pdfkit');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
 const Customer = require('../models/Customer');
+const Expense = require('../models/Expense');
 const { authenticateToken, requirePermission } = require('../middleware/auth');
 
 const router = express.Router();
@@ -484,6 +485,69 @@ router.get('/dashboard', authenticateToken, requirePermission('reports', 'read')
       success: false,
       message: 'Lỗi server khi tạo dashboard'
     });
+  }
+});
+
+// @route   GET /api/reports/pnl
+// @desc    Báo cáo Lãi / Lỗ (Profit & Loss Statement)
+// @access  Private
+router.get('/pnl', authenticateToken, requirePermission('reports', 'read'), async (req, res) => {
+  try {
+    const startDate = req.query.startDate ? new Date(req.query.startDate) : new Date(Date.now() - 30 * 86400000);
+    const endDate = req.query.endDate ? new Date(req.query.endDate) : new Date(Date.now() + 86400000);
+
+    const orders = await Order.find({
+      status: 'completed',
+      createdAt: { $gte: startDate, $lte: endDate }
+    }).populate('items.product', 'costPrice');
+
+    let grossSales = 0;
+    let totalDiscounts = 0;
+    let totalTax = 0;
+    let netRevenue = 0;
+    let cogs = 0;
+
+    for (const o of orders) {
+      grossSales += o.subtotal || 0;
+      totalDiscounts += o.discountAmount || 0;
+      totalTax += o.taxAmount || 0;
+      netRevenue += o.totalAmount || 0;
+      for (const item of o.items || []) {
+        const unitCost = item.product?.costPrice || 0;
+        cogs += unitCost * (item.quantity || 0);
+      }
+    }
+
+    const expenses = await Expense.find({
+      expenseDate: { $gte: startDate, $lte: endDate }
+    });
+    const operatingExpenses = expenses.reduce((s, e) => s + (e.amount || 0), 0);
+
+    const grossProfit = (grossSales - totalDiscounts) - cogs;
+    const netProfit = grossProfit - operatingExpenses;
+    const revenueExTax = Math.max(1, grossSales - totalDiscounts);
+
+    res.json({
+      success: true,
+      data: {
+        period: { startDate, endDate },
+        orderCount: orders.length,
+        expenseCount: expenses.length,
+        grossSales,
+        totalDiscounts,
+        totalTax,
+        netRevenue,
+        cogs,
+        grossProfit,
+        operatingExpenses,
+        netProfit,
+        grossMarginPct: Number(((grossProfit / revenueExTax) * 100).toFixed(1)),
+        netMarginPct: Number(((netProfit / revenueExTax) * 100).toFixed(1))
+      }
+    });
+  } catch (error) {
+    console.error('P&L report error:', error);
+    res.status(500).json({ success: false, message: 'Lỗi server khi tính báo cáo lãi lỗ' });
   }
 });
 

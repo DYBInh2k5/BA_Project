@@ -133,6 +133,26 @@ if (fs.existsSync('./routes/payments.js')) {
   app.use('/api/payments', require('./routes/payments'));
 }
 
+// Purchase Orders routes
+if (fs.existsSync('./routes/purchaseOrders.js')) {
+  app.use('/api/purchase-orders', require('./routes/purchaseOrders'));
+}
+
+// POS Shifts routes
+if (fs.existsSync('./routes/shifts.js')) {
+  app.use('/api/shifts', require('./routes/shifts'));
+}
+
+// Operating Expenses routes
+if (fs.existsSync('./routes/expenses.js')) {
+  app.use('/api/expenses', require('./routes/expenses'));
+}
+
+// Store Settings routes
+if (fs.existsSync('./routes/settings.js')) {
+  app.use('/api/settings', require('./routes/settings'));
+}
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({

@@ -5,6 +5,10 @@ const Promotion = require('../models/Promotion');
 const Supplier = require('../models/Supplier');
 const Order = require('../models/Order');
 const InventoryMovement = require('../models/InventoryMovement');
+const PurchaseOrder = require('../models/PurchaseOrder');
+const Shift = require('../models/Shift');
+const Expense = require('../models/Expense');
+const StoreSetting = require('../models/StoreSetting');
 const { authenticateToken, requireRole } = require('../middleware/auth');
 
 const router = express.Router();
@@ -120,6 +124,53 @@ router.post('/', authenticateToken, requireRole('admin'), async (req, res) => {
         performedByName: req.user.fullName
       });
     }
+
+    // Seed Purchase Orders, Shifts, Expenses, and Store Settings
+    const poCount = await PurchaseOrder.countDocuments();
+    const firstSup = await Supplier.findOne({ code: 'SUP001' });
+    if (poCount === 0 && firstSup && createdProducts.length >= 2) {
+      await PurchaseOrder.create({
+        poNumber: `PO${now.toISOString().slice(0, 10).replace(/-/g, '')}001`,
+        supplier: firstSup._id,
+        supplierName: firstSup.name,
+        items: [
+          { product: createdProducts[0]._id, productCode: createdProducts[0].code, productName: createdProducts[0].name, quantity: 50, receivedQuantity: 50, unitCost: createdProducts[0].costPrice, totalCost: 50 * createdProducts[0].costPrice },
+          { product: createdProducts[1]._id, productCode: createdProducts[1].code, productName: createdProducts[1].name, quantity: 30, receivedQuantity: 30, unitCost: createdProducts[1].costPrice, totalCost: 30 * createdProducts[1].costPrice }
+        ],
+        status: 'received',
+        paymentStatus: 'paid',
+        receivedAt: now,
+        notes: 'Đơn nhập hàng định kỳ tháng hiện tại',
+        createdBy: req.user.id,
+        createdByName: req.user.fullName,
+        receivedBy: req.user.id
+      });
+    }
+
+    const expCount = await Expense.countDocuments();
+    if (expCount === 0) {
+      await Expense.insertMany([
+        { voucherNumber: `EXP${now.toISOString().slice(0, 10).replace(/-/g, '')}01`, title: 'Tiền thuê mặt bằng cửa hàng tháng này', category: 'rent', amount: 15000000, paymentMethod: 'transfer', createdBy: req.user.id, createdByName: req.user.fullName },
+        { voucherNumber: `EXP${now.toISOString().slice(0, 10).replace(/-/g, '')}02`, title: 'Chi phí điện nước & Internet', category: 'utilities', amount: 2450000, paymentMethod: 'transfer', createdBy: req.user.id, createdByName: req.user.fullName },
+        { voucherNumber: `EXP${now.toISOString().slice(0, 10).replace(/-/g, '')}03`, title: 'Vật tư in hóa đơn & túi đóng gói', category: 'supplies', amount: 850000, paymentMethod: 'cash', createdBy: req.user.id, createdByName: req.user.fullName }
+      ]);
+    }
+
+    const shiftCount = await Shift.countDocuments();
+    if (shiftCount === 0) {
+      await Shift.create({
+        shiftNumber: `SHF${now.toISOString().slice(0, 10).replace(/-/g, '')}01`,
+        registerName: 'Quầy Thu Ngân #1',
+        cashier: req.user.id,
+        cashierName: req.user.fullName,
+        status: 'open',
+        openingCash: 2000000,
+        expectedCash: 2000000,
+        notes: 'Ca sáng tiêu chuẩn'
+      });
+    }
+
+    await StoreSetting.findOneAndUpdate({ key: 'default' }, { $setOnInsert: { key: 'default' } }, { upsert: true });
 
     res.status(201).json({
       success: true,
