@@ -6,6 +6,7 @@ const rateLimit = require('express-rate-limit');
 require('dotenv').config();
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Security middleware
 app.use(helmet());
@@ -30,15 +31,44 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static('uploads'));
 app.use(express.static('public'));
 
-// Database connection
-if (process.env.NODE_ENV !== 'test') {
-  mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/sales_management', {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  })
-  .then(() => console.log('✅ Kết nối MongoDB thành công'))
-  .catch(err => console.error('❌ Lỗi kết nối MongoDB:', err));
+// Database connection (with serverless caching for Vercel)
+const connectDB = async () => {
+  if (process.env.NODE_ENV === 'test') return;
+  if (mongoose.connection.readyState === 1) return;
+  if (!global._mongoosePromise) {
+    const uri = process.env.MONGODB_URI || process.env.MONGO_URL || 'mongodb://localhost:27017/sales_management';
+    global._mongoosePromise = mongoose.connect(uri, {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+      serverSelectionTimeoutMS: 5000
+    }).then(() => {
+      console.log('✅ Kết nối MongoDB thành công');
+    }).catch((err) => {
+      global._mongoosePromise = null;
+      console.error('❌ Lỗi kết nối MongoDB:', err.message);
+      throw err;
+    });
+  }
+  await global._mongoosePromise;
+};
+
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
+  connectDB().catch(() => {});
 }
+
+app.use('/api', async (req, res, next) => {
+  if (req.path === '/health' || process.env.NODE_ENV === 'test') return next();
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    res.status(503).json({
+      success: false,
+      message: 'Cơ sở dữ liệu chưa sẵn sàng. Vui lòng cấu hình MONGODB_URI.',
+      error: err.message
+    });
+  }
+});
 
 // Routes - Kiểm tra file tồn tại trước khi require
 const fs = require('fs');
@@ -109,7 +139,8 @@ app.get('/api/health', (req, res) => {
     status: 'OK',
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
-    environment: process.env.NODE_ENV || 'development'
+    environment: process.env.NODE_ENV || 'development',
+    database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected'
   });
 });
 
