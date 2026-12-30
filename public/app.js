@@ -5,10 +5,12 @@ const state = {
   customers: [],
   suppliers: [],
   promotions: [],
-  cart: [],
-  appliedPromo: null
+  posCategory: '',
+  posTabs: [{ id: 1, name: 'Đơn #1', cart: [], promo: null, customerId: '' }],
+  activeTabIdx: 0
 };
 
+const getActiveTab = () => state.posTabs[state.activeTabIdx];
 const fmt = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(n || 0)) + ' ₫';
 const fmtDate = (d) => (d ? new Date(d).toLocaleString('vi-VN') : '-');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -23,14 +25,13 @@ function showToast(msg, isError = false) {
 }
 
 async function api(path, options = {}) {
-  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  const isForm = options.body instanceof FormData;
+  const headers = isForm ? { ...(options.headers || {}) } : { 'Content-Type': 'application/json', ...(options.headers || {}) };
   if (state.token) headers.Authorization = `Bearer ${state.token}`;
   const res = await fetch(`/api${path}`, { ...options, headers });
   const data = await res.json();
   if (!res.ok) {
-    if (res.status === 401 && state.token && !path.startsWith('/auth/')) {
-      logout();
-    }
+    if (res.status === 401 && state.token && !path.startsWith('/auth/')) logout();
     throw new Error(data.message || 'Lỗi yêu cầu');
   }
   return data;
@@ -52,13 +53,17 @@ document.getElementById('modal-backdrop').addEventListener('click', (e) => {
   if (e.target.id === 'modal-backdrop') closeModal();
 });
 
-// Theme toggle
-if (localStorage.getItem('sms_theme') === 'light') {
-  document.body.classList.add('light');
-}
+if (localStorage.getItem('sms_theme') === 'light') document.body.classList.add('light');
 document.getElementById('theme-toggle').addEventListener('click', () => {
   document.body.classList.toggle('light');
   localStorage.setItem('sms_theme', document.body.classList.contains('light') ? 'light' : 'dark');
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'F2' && !document.getElementById('view-pos').classList.contains('hidden')) {
+    e.preventDefault();
+    document.getElementById('pos-search').focus();
+  }
 });
 
 // Auth Tabs
@@ -68,7 +73,6 @@ document.getElementById('tab-login').addEventListener('click', () => {
   document.getElementById('login-form').classList.remove('hidden');
   document.getElementById('register-form').classList.add('hidden');
 });
-
 document.getElementById('tab-register').addEventListener('click', () => {
   document.getElementById('tab-register').classList.add('active');
   document.getElementById('tab-login').classList.remove('active');
@@ -129,7 +133,6 @@ function logout() {
 }
 document.getElementById('logout-btn').addEventListener('click', logout);
 
-// Navigation
 function switchView(view) {
   document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
   document.querySelectorAll('.view').forEach((v) => v.classList.add('hidden'));
@@ -142,7 +145,6 @@ function switchView(view) {
 document.querySelectorAll('.nav-btn').forEach((btn) => {
   btn.addEventListener('click', () => switchView(btn.dataset.view));
 });
-
 document.getElementById('alert-bell-btn').addEventListener('click', () => switchView('inventory'));
 
 document.getElementById('seed-btn').addEventListener('click', async () => {
@@ -161,6 +163,7 @@ async function enterApp() {
   document.getElementById('app-screen').classList.remove('hidden');
   document.getElementById('user-info').innerHTML = `<strong>${esc(state.user?.fullName)}</strong><br/>Vai trò: <span class="pill info">${esc(state.user?.role)}</span>`;
   checkHealth();
+  checkStripeConfig();
   await Promise.all([loadProducts(), loadCustomers()]);
   switchView('dashboard');
 }
@@ -174,6 +177,14 @@ async function checkHealth() {
   } catch {
     document.getElementById('health-badge').textContent = 'Offline';
   }
+}
+
+async function checkStripeConfig() {
+  try {
+    const res = await api('/payments/config');
+    const b = document.getElementById('stripe-badge');
+    b.textContent = `💳 Stripe (${res.data.mode === 'live' ? 'Live' : 'Test'})`;
+  } catch { /* ignore */ }
 }
 
 async function loadView(view) {
@@ -193,22 +204,26 @@ async function loadView(view) {
 function renderBarChart(containerId, items) {
   const el = document.getElementById(containerId);
   if (!items.length) {
-    el.innerHTML = '<p class="muted-sm">Chưa có dữ liệu doanh thu trong khoảng thời gian này.</p>';
+    el.innerHTML = '<p class="muted-sm">Chưa có dữ liệu doanh thu trong 7 ngày qua.</p>';
     return;
   }
-  const max = Math.max(...items.map((i) => i.totalRevenue), 1);
+  const max = Math.max(...items.map((i) => i.revenue ?? i.totalRevenue ?? 0), 1);
   const w = 440;
-  const h = 170;
-  const barW = Math.max(20, Math.min(44, Math.floor((w - 40) / items.length) - 8));
+  const h = 175;
+  const barW = Math.max(22, Math.min(46, Math.floor((w - 40) / items.length) - 10));
   const bars = items
     .map((item, idx) => {
-      const barH = Math.max(6, Math.round((item.totalRevenue / max) * 120));
-      const x = 24 + idx * (barW + 12);
+      const val = item.revenue ?? item.totalRevenue ?? 0;
+      const barH = Math.max(8, Math.round((val / max) * 115));
+      const x = 24 + idx * (barW + 14);
       const y = 135 - barH;
       return `
-        <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="4" fill="#3b82f6"></rect>
-        <text x="${x + barW / 2}" y="152" text-anchor="middle" fill="#94a3b8" font-size="10">${esc(String(item._id).slice(5))}</text>
-      `;
+        <g>
+          <title>${esc(item._id)}: ${fmt(val)}</title>
+          <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="5" fill="#3b82f6"></rect>
+          <text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" fill="#94a3b8" font-size="9">${Math.round(val / 1000)}k</text>
+          <text x="${x + barW / 2}" y="155" text-anchor="middle" fill="#94a3b8" font-size="10">${esc(String(item._id).slice(5))}</text>
+        </g>`;
     })
     .join('');
   el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="180">${bars}</svg>`;
@@ -222,8 +237,8 @@ function renderPaymentChart(containerId, breakdown) {
   }
   const total = breakdown.reduce((s, b) => s + b.revenue, 0) || 1;
   const colors = { cash: '#10b981', card: '#3b82f6', transfer: '#f59e0b', ewallet: '#a855f7', mixed: '#ec4899' };
-  const labels = { cash: 'Tiền mặt', card: 'Thẻ', transfer: 'Chuyển khoản', ewallet: 'Ví điện tử', mixed: 'Kết hợp' };
-  el.innerHTML = `<div style="width:100%;display:flex;flex-direction:column;gap:.65rem;">${breakdown
+  const labels = { cash: 'Tiền mặt', card: 'Thẻ / Stripe', transfer: 'Chuyển khoản', ewallet: 'Ví điện tử', mixed: 'Kết hợp' };
+  el.innerHTML = `<div style="width:100%;display:flex;flex-direction:column;gap:.7rem;">${breakdown
     .map((b) => {
       const pct = Math.round((b.revenue / total) * 100);
       return `<div>
@@ -241,42 +256,40 @@ function renderPaymentChart(containerId, breakdown) {
 
 async function loadDashboard() {
   try {
-    const end = new Date();
-    const start = new Date(end.getTime() - 7 * 86400000);
-    const sStr = start.toISOString().slice(0, 10);
-    const eStr = new Date(end.getTime() + 86400000).toISOString().slice(0, 10);
+    const end = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const start = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
 
-    const [val, alerts, sales, ordersRes] = await Promise.all([
+    const [dashRes, val, alerts, sales] = await Promise.all([
+      api('/reports/dashboard').catch(() => ({ data: {} })),
       api('/inventory/valuation'),
       api('/inventory/alerts'),
-      api(`/reports/sales?startDate=${sStr}&endDate=${eStr}&groupBy=day`).catch(() => ({ data: { salesData: [], summary: {}, paymentBreakdown: [] } })),
-      api('/orders?limit=5').catch(() => ({ data: { orders: [] } }))
+      api(`/reports/sales?startDate=${start}&endDate=${end}&groupBy=day`).catch(() => ({ data: { salesData: [], paymentBreakdown: [] } }))
     ]);
 
+    const d = dashRes.data || {};
     const s = val.data.summary;
-    const salesSum = sales.data.summary || { totalRevenue: 0, totalOrders: 0, averageOrderValue: 0 };
     document.getElementById('alert-count').textContent = alerts.data.summary.totalAlerts;
 
     document.getElementById('dashboard-kpis').innerHTML = `
-      <div class="stat-card"><div class="label">Doanh thu 7 ngày</div><div class="value" style="color:var(--success)">${fmt(salesSum.totalRevenue)}</div><div class="sub">${salesSum.totalOrders || 0} đơn hoàn thành</div></div>
-      <div class="stat-card"><div class="label">Giá trị đơn TB</div><div class="value">${fmt(salesSum.averageOrderValue)}</div><div class="sub">Trung bình mỗi hóa đơn</div></div>
-      <div class="stat-card"><div class="label">Giá trị tồn kho (vốn)</div><div class="value">${fmt(s.totalCostValue)}</div><div class="sub">${s.productCount} SP • ${s.totalUnits} đơn vị</div></div>
-      <div class="stat-card"><div class="label">Cảnh báo tồn kho</div><div class="value" style="color:var(--warning)">${alerts.data.summary.totalAlerts}</div><div class="sub">${alerts.data.summary.outOfStockCount} hết hàng • ${alerts.data.summary.lowStockCount} sắp hết</div></div>
+      <div class="stat-card"><div class="label">Doanh thu hôm nay</div><div class="value" style="color:var(--success)">${fmt(d.todaySales?.totalRevenue)}</div><div class="sub">${d.todaySales?.totalOrders || 0} đơn hoàn thành</div></div>
+      <div class="stat-card"><div class="label">Doanh thu tháng này</div><div class="value">${fmt(d.monthSales?.totalRevenue)}</div><div class="sub">${d.monthSales?.totalOrders || 0} đơn trong tháng</div></div>
+      <div class="stat-card"><div class="label">Giá trị tồn kho (vốn)</div><div class="value">${fmt(s.totalCostValue)}</div><div class="sub">${s.productCount} SKU • ${s.totalUnits} đơn vị</div></div>
+      <div class="stat-card"><div class="label">Khách hàng &amp; VIP</div><div class="value">${d.customers?.total || 0}</div><div class="sub">${d.customers?.vip || 0} VIP (${d.customers?.vipPercentage || 0}%)</div></div>
     `;
 
-    renderBarChart('chart-revenue', sales.data.salesData || []);
+    renderBarChart('chart-revenue', d.salesTrend?.length ? d.salesTrend : (sales.data.salesData || []));
     renderPaymentChart('chart-payments', sales.data.paymentBreakdown || []);
 
-    const recentOrders = ordersRes.data.orders || [];
-    document.getElementById('dashboard-top-products').innerHTML = recentOrders.length
-      ? `<table><tr><th>Mã ĐH</th><th>Thu ngân</th><th>Tổng</th><th>Trạng thái</th></tr>${recentOrders
-          .map((o) => `<tr><td>${esc(o.orderNumber)}</td><td>${esc(o.cashierName)}</td><td>${fmt(o.totalAmount)}</td><td><span class="pill ${o.status === 'completed' ? 'success' : 'warning'}">${esc(o.status)}</span></td></tr>`)
+    const top = d.topProducts || [];
+    document.getElementById('dashboard-top-products').innerHTML = top.length
+      ? `<table><tr><th>Mã SP</th><th>Tên sản phẩm</th><th>SL bán</th><th>Doanh thu</th></tr>${top
+          .map((p) => `<tr><td><strong>${esc(p._id)}</strong></td><td>${esc(p.name)}</td><td>${p.totalQty}</td><td style="color:var(--success)"><strong>${fmt(p.totalRevenue)}</strong></td></tr>`)
           .join('')}</table>`
-      : '<p class="muted-sm">Chưa có đơn hàng nào.</p>';
+      : '<p class="muted-sm">Chưa có dữ liệu sản phẩm bán chạy.</p>';
 
     const lowList = [...alerts.data.outOfStock, ...alerts.data.lowStock];
     document.getElementById('low-stock-list').innerHTML = lowList.length
-      ? `<table><tr><th>Mã</th><th>Tên SP</th><th>Tồn</th><th>Mức tối thiểu</th></tr>${lowList
+      ? `<table><tr><th>Mã</th><th>Tên SP</th><th>Tồn</th><th>Tối thiểu</th></tr>${lowList
           .slice(0, 6)
           .map((p) => `<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td><span class="pill ${p.currentStock === 0 ? 'danger' : 'warning'}">${p.currentStock}</span></td><td>${p.minStockLevel}</td></tr>`)
           .join('')}</table>`

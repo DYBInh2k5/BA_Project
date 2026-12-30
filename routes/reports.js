@@ -438,6 +438,22 @@ router.get('/dashboard', authenticateToken, requirePermission('reports', 'read')
       { $sort: { _id: 1 } }
     ]);
 
+    // Top 5 selling products
+    const topProducts = await Order.aggregate([
+      { $match: { status: 'completed' } },
+      { $unwind: '$items' },
+      {
+        $group: {
+          _id: '$items.productCode',
+          name: { $first: '$items.productName' },
+          totalQty: { $sum: '$items.quantity' },
+          totalRevenue: { $sum: '$items.totalPrice' }
+        }
+      },
+      { $sort: { totalRevenue: -1 } },
+      { $limit: 5 }
+    ]);
+
     const dashboard = {
       todaySales: todaySales[0] || { totalRevenue: 0, totalOrders: 0, averageOrderValue: 0 },
       monthSales: monthSales[0] || { totalRevenue: 0, totalOrders: 0 },
@@ -453,7 +469,8 @@ router.get('/dashboard', authenticateToken, requirePermission('reports', 'read')
         vipPercentage: totalCustomers > 0 ? ((vipCustomers / totalCustomers) * 100).toFixed(1) : 0
       },
       recentOrders,
-      salesTrend
+      salesTrend,
+      topProducts
     };
 
     res.json({

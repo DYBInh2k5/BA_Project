@@ -227,6 +227,7 @@ orderSchema.index({ 'promotion.code': 1 });
 
 // Virtual for total items count
 orderSchema.virtual('totalItems').get(function() {
+  if (!Array.isArray(this.items)) return 0;
   return this.items.reduce((total, item) => total + item.quantity, 0);
 });
 

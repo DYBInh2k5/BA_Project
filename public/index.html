@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OMN Retail ERP &amp; POS — Hệ thống Quản lý Bán hàng Chuyên nghiệp</title>
+  <title>OMN Retail ERP &amp; POS — Enterprise Sales Platform</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -12,17 +12,17 @@
     <div class="auth-shell">
       <div class="auth-hero">
         <div class="brand-lg">🏪 OMN Retail ERP</div>
-        <h2>Nền tảng Quản lý Bán hàng &amp; Kho vận Toàn diện</h2>
-        <p>Tích hợp POS bán lẻ, quản lý tồn kho đa chiều, chăm sóc khách hàng Loyalty, khuyến mãi, nhà cung cấp và báo cáo tài chính xuất Excel/PDF.</p>
-        <ul class="feature-list">
-          <li>✓ POS tính tiền nhanh &amp; in hóa đơn tự động</li>
-          <li>✓ Kiểm soát tồn kho thời gian thực &amp; kiểm kê</li>
-          <li>✓ Phân quyền RBAC (Admin, Manager, Cashier, Warehouse)</li>
-          <li>✓ Báo cáo doanh thu &amp; xuất Excel / PDF</li>
-        </ul>
+        <h1>Hệ thống Quản lý Bán hàng &amp; Kho vận Toàn diện</h1>
+        <p>Nền tảng POS đa hóa đơn, quản trị tồn kho thời gian thực, tích hợp cổng thanh toán Stripe, chăm sóc khách hàng Loyalty và báo cáo tài chính Excel/PDF.</p>
+        <div class="hero-badges">
+          <span class="hero-pill">⚡ Multi-Tab POS</span>
+          <span class="hero-pill">💳 Stripe Ready</span>
+          <span class="hero-pill">📦 Real-time Inventory</span>
+          <span class="hero-pill">📊 Excel / PDF Reports</span>
+        </div>
       </div>
       <div class="auth-card">
-        <h3>Truy cập hệ thống</h3>
+        <h3>Đăng nhập hệ thống</h3>
         <div class="tabs">
           <button id="tab-login" class="tab active" type="button">Đăng nhập</button>
           <button id="tab-register" class="tab" type="button">Đăng ký Admin</button>
@@ -30,14 +30,14 @@
         <form id="login-form" class="form">
           <label>Tên đăng nhập <input type="text" id="login-username" value="admin" required /></label>
           <label>Mật khẩu <input type="password" id="login-password" value="admin123" required /></label>
-          <button type="submit" class="btn primary full">Đăng nhập hệ thống</button>
+          <button type="submit" class="btn primary full lg">Đăng nhập</button>
         </form>
         <form id="register-form" class="form hidden">
           <label>Họ và tên <input type="text" id="reg-fullname" value="Administrator" required /></label>
           <label>Tên đăng nhập <input type="text" id="reg-username" value="admin" required /></label>
           <label>Email <input type="email" id="reg-email" value="admin@example.com" required /></label>
           <label>Mật khẩu <input type="password" id="reg-password" value="admin123" required /></label>
-          <button type="submit" class="btn primary full">Khởi tạo tài khoản Admin</button>
+          <button type="submit" class="btn primary full lg">Tạo tài khoản Admin</button>
         </form>
         <div id="auth-msg" class="msg"></div>
       </div>
@@ -48,7 +48,7 @@
   <div id="app-screen" class="app-layout hidden">
     <aside class="sidebar">
       <div class="brand-box">
-        <span class="brand-icon">🏪</span>
+        <div class="brand-logo">🏪</div>
         <div>
           <div class="brand-name">OMN Retail</div>
           <div class="brand-sub">Enterprise POS &amp; ERP</div>
@@ -70,7 +70,7 @@
         <button class="nav-btn" data-view="customers">👥 Khách hàng &amp; Loyalty</button>
         <button class="nav-btn" data-view="promotions">🎁 Khuyến mãi</button>
 
-        <div class="nav-group">BÁO CÁO &amp; QUẢN TRỊ</div>
+        <div class="nav-group">BÁO CÁO &amp; HỆ THỐNG</div>
         <button class="nav-btn" data-view="reports">📈 Báo cáo &amp; Export</button>
         <button class="nav-btn" data-view="users">🛡️ Nhân viên &amp; Quyền</button>
         <button class="nav-btn" data-view="audit">📜 Nhật ký hệ thống</button>
@@ -78,7 +78,7 @@
 
       <div class="user-box">
         <div id="user-info" class="user-info"></div>
-        <button id="logout-btn" class="btn outline full sm">Đăng xuất</button>
+        <button id="logout-btn" class="btn outline full sm" type="button">Đăng xuất</button>
       </div>
     </aside>
 
@@ -86,9 +86,10 @@
       <header class="topbar">
         <div class="topbar-left">
           <h2 id="view-title">📊 Tổng quan</h2>
+          <span id="stripe-badge" class="pill info">💳 Stripe Test</span>
         </div>
         <div class="topbar-actions">
-          <button id="seed-btn" class="btn outline sm" type="button" title="Tạo dữ liệu mẫu để trải nghiệm">✨ Dữ liệu mẫu</button>
+          <button id="seed-btn" class="btn outline sm" type="button">✨ Dữ liệu mẫu</button>
           <button id="alert-bell-btn" class="btn outline sm" type="button">🔔 Cảnh báo <span id="alert-count" class="pill danger">0</span></button>
           <button id="theme-toggle" class="btn outline sm" type="button">🌓 Giao diện</button>
           <span id="health-badge" class="badge">Checking...</span>
@@ -102,17 +103,22 @@
         <div class="stats-grid" id="dashboard-kpis"></div>
         <div class="charts-grid">
           <div class="panel">
-            <div class="panel-head"><h3>Doanh thu theo ngày (7 ngày gần nhất)</h3></div>
+            <div class="panel-head">
+              <h3>Biểu đồ doanh thu 7 ngày gần nhất</h3>
+              <span class="muted-sm">Đơn vị: VNĐ</span>
+            </div>
             <div id="chart-revenue" class="chart-box"></div>
           </div>
           <div class="panel">
-            <div class="panel-head"><h3>Cơ cấu phương thức thanh toán</h3></div>
+            <div class="panel-head">
+              <h3>Cơ cấu phương thức thanh toán</h3>
+            </div>
             <div id="chart-payments" class="chart-box"></div>
           </div>
         </div>
         <div class="charts-grid">
           <div class="panel">
-            <div class="panel-head"><h3>Top sản phẩm bán chạy</h3></div>
+            <div class="panel-head"><h3>🏆 Top sản phẩm bán chạy</h3></div>
             <div id="dashboard-top-products"></div>
           </div>
           <div class="panel">
@@ -127,25 +133,25 @@
         <div class="pos-layout">
           <div class="panel pos-left">
             <div class="toolbar">
-              <input type="text" id="pos-search" placeholder="🔍 Tìm tên, mã SP hoặc quét mã vạch..." />
-              <select id="pos-cat-filter">
-                <option value="">Tất cả danh mục</option>
-                <option value="beverage">Đồ uống</option>
-                <option value="food">Thực phẩm</option>
-                <option value="electronics">Điện tử</option>
-                <option value="clothing">Thời trang</option>
-                <option value="books">Sách &amp; VPP</option>
-                <option value="health">Sức khỏe</option>
-                <option value="other">Khác</option>
-              </select>
+              <input type="text" id="pos-search" placeholder="🔍 [F2] Tìm tên, mã SKU hoặc quét mã vạch..." />
+            </div>
+            <div id="pos-cat-pills" class="cat-pills">
+              <button class="cat-pill active" data-cat="" type="button">Tất cả</button>
+              <button class="cat-pill" data-cat="beverage" type="button">Đồ uống</button>
+              <button class="cat-pill" data-cat="food" type="button">Thực phẩm</button>
+              <button class="cat-pill" data-cat="electronics" type="button">Điện tử</button>
+              <button class="cat-pill" data-cat="clothing" type="button">Thời trang</button>
+              <button class="cat-pill" data-cat="books" type="button">Sách &amp; VPP</button>
+              <button class="cat-pill" data-cat="health" type="button">Sức khỏe</button>
+              <button class="cat-pill" data-cat="other" type="button">Khác</button>
             </div>
             <div id="pos-products" class="pos-products"></div>
           </div>
 
           <div class="panel pos-right">
-            <div class="panel-head">
-              <h3>🛒 Giỏ hàng hiện tại</h3>
-              <button id="pos-clear" class="btn outline sm" type="button">Làm mới</button>
+            <div class="pos-order-tabs">
+              <div id="pos-tabs-list" class="pos-tabs-list"></div>
+              <button id="pos-add-tab" class="btn outline sm" type="button">+ Đơn mới</button>
             </div>
             <div id="pos-cart" class="cart-list"></div>
             <div class="pos-checkout-box">
@@ -159,15 +165,25 @@
               <div id="pos-promo-info" class="muted-sm"></div>
               <label>Phương thức thanh toán
                 <select id="pos-payment">
-                  <option value="cash">Tiền mặt</option>
-                  <option value="card">Thẻ ngân hàng</option>
-                  <option value="transfer">Chuyển khoản QR</option>
-                  <option value="ewallet">Ví điện tử</option>
+                  <option value="cash">💵 Tiền mặt</option>
+                  <option value="card">💳 Thẻ ngân hàng (POS)</option>
+                  <option value="stripe">⚡ Cổng thanh toán Stripe</option>
+                  <option value="transfer">🏦 Chuyển khoản QR</option>
+                  <option value="ewallet">📱 Ví điện tử</option>
                 </select>
               </label>
-              <label id="cash-received-wrap">Tiền khách đưa
-                <input type="number" id="pos-cash-received" placeholder="Nhập số tiền khách đưa" min="0" />
-              </label>
+              <div id="cash-received-wrap">
+                <label>Tiền khách đưa
+                  <input type="number" id="pos-cash-received" placeholder="Nhập số tiền khách đưa" min="0" />
+                </label>
+                <div class="quick-cash">
+                  <button class="btn outline sm" data-cash="exact" type="button">Vừa đủ</button>
+                  <button class="btn outline sm" data-cash="50000" type="button">50K</button>
+                  <button class="btn outline sm" data-cash="100000" type="button">100K</button>
+                  <button class="btn outline sm" data-cash="200000" type="button">200K</button>
+                  <button class="btn outline sm" data-cash="500000" type="button">500K</button>
+                </div>
+              </div>
               <div id="pos-summary" class="pos-summary"></div>
               <button id="pos-checkout" class="btn primary full lg" type="button">💳 Thanh toán &amp; In hóa đơn</button>
             </div>
@@ -225,9 +241,9 @@
         <div class="stats-grid" id="inv-valuation-cards"></div>
         <div class="panel">
           <div class="sub-tabs">
-            <button class="sub-tab active" data-invtab="stock">📦 Tồn kho hiện tại</button>
-            <button class="sub-tab" data-invtab="action">🔄 Nhập / Xuất / Kiểm kê</button>
-            <button class="sub-tab" data-invtab="movements">📜 Lịch sử biến động</button>
+            <button class="sub-tab active" data-invtab="stock" type="button">📦 Tồn kho hiện tại</button>
+            <button class="sub-tab" data-invtab="action" type="button">🔄 Nhập / Xuất / Kiểm kê</button>
+            <button class="sub-tab" data-invtab="movements" type="button">📜 Lịch sử biến động</button>
           </div>
           <div id="inv-tab-stock">
             <div class="toolbar">
@@ -347,7 +363,7 @@
     </main>
   </div>
 
-  <!-- MODAL CONTAINER -->
+  <!-- MODAL -->
   <div id="modal-backdrop" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-header">

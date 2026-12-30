@@ -98,6 +98,11 @@ if (fs.existsSync('./routes/seed.js')) {
   app.use('/api/seed', require('./routes/seed'));
 }
 
+// Payments routes (Stripe & POS gateways)
+if (fs.existsSync('./routes/payments.js')) {
+  app.use('/api/payments', require('./routes/payments'));
+}
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({

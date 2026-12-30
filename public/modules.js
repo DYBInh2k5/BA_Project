@@ -1,7 +1,43 @@
-// ===== POS MODULE =====
+// ===== MULTI-TAB POS MODULE =====
+function renderPosTabs() {
+  const list = document.getElementById('pos-tabs-list');
+  list.innerHTML = state.posTabs
+    .map(
+      (t, idx) => `<button class="pos-tab-btn ${idx === state.activeTabIdx ? 'active' : ''}" data-pos-tab="${idx}" type="button">
+        ${esc(t.name)} (${t.cart.reduce((s, c) => s + c.quantity, 0)})
+      </button>`
+    )
+    .join('');
+
+  list.querySelectorAll('[data-pos-tab]').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.activeTabIdx = Number(b.dataset.posTab);
+      renderPosTabs();
+      renderCart();
+    })
+  );
+}
+
+document.getElementById('pos-add-tab').addEventListener('click', () => {
+  const nextId = state.posTabs.length + 1;
+  state.posTabs.push({ id: nextId, name: `Đơn #${nextId}`, cart: [], promo: null, customerId: '' });
+  state.activeTabIdx = state.posTabs.length - 1;
+  renderPosTabs();
+  renderCart();
+});
+
+document.querySelectorAll('#pos-cat-pills .cat-pill').forEach((pill) => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('#pos-cat-pills .cat-pill').forEach((p) => p.classList.remove('active'));
+    pill.classList.add('active');
+    state.posCategory = pill.dataset.cat;
+    renderPOS();
+  });
+});
+
 function renderPOS() {
   const q = (document.getElementById('pos-search').value || '').toLowerCase();
-  const cat = document.getElementById('pos-cat-filter').value;
+  const cat = state.posCategory;
   const filtered = state.products.filter((p) => {
     const matchQ = !q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || (p.barcode || '').includes(q);
     const matchCat = !cat || p.category === cat;
@@ -11,53 +47,74 @@ function renderPOS() {
   const box = document.getElementById('pos-products');
   box.innerHTML = filtered.length
     ? filtered
-        .map(
-          (p) => `<div class="product-tile ${p.currentStock <= 0 ? 'disabled' : ''}" data-id="${p._id}">
+        .map((p) => {
+          const imgUrl = p.primaryImage?.url || p.images?.[0]?.url;
+          const thumb = imgUrl
+            ? `<img class="tile-img" src="${esc(imgUrl)}" alt="${esc(p.name)}" />`
+            : `<div class="tile-img">${esc(p.code)}</div>`;
+          return `<div class="product-tile ${p.currentStock <= 0 ? 'disabled' : ''}" data-id="${p._id}">
+            ${thumb}
             <div class="title">${esc(p.name)}</div>
-            <div class="muted-sm">${esc(p.code)} • Tồn: ${p.currentStock}</div>
+            <div class="muted-sm">Tồn: ${p.currentStock} ${esc(p.unit)}</div>
             <div class="price">${fmt(p.sellingPrice)}</div>
-          </div>`
-        )
+          </div>`;
+        })
         .join('')
     : '<p class="muted-sm">Không tìm thấy sản phẩm phù hợp.</p>';
 
   box.querySelectorAll('.product-tile:not(.disabled)').forEach((tile) => {
     tile.addEventListener('click', () => addToCart(tile.dataset.id));
   });
+  renderPosTabs();
   renderCart();
 }
 
 document.getElementById('pos-search').addEventListener('input', renderPOS);
-document.getElementById('pos-cat-filter').addEventListener('change', renderPOS);
-document.getElementById('pos-clear').addEventListener('click', () => {
-  state.cart = [];
-  state.appliedPromo = null;
-  document.getElementById('pos-promo').value = '';
-  document.getElementById('pos-promo-info').textContent = '';
-  renderCart();
-});
 
 function addToCart(productId) {
   const prod = state.products.find((p) => p._id === productId);
   if (!prod || prod.currentStock <= 0) return;
-  const existing = state.cart.find((c) => c.product === productId);
+  const tab = getActiveTab();
+  const existing = tab.cart.find((c) => c.product === productId);
   if (existing) {
     if (existing.quantity >= prod.currentStock) return showToast('Đã đạt tối đa tồn kho!', true);
     existing.quantity += 1;
   } else {
-    state.cart.push({ product: prod._id, code: prod.code, name: prod.name, price: prod.sellingPrice, quantity: 1 });
+    tab.cart.push({ product: prod._id, code: prod.code, name: prod.name, price: prod.sellingPrice, quantity: 1 });
   }
+  renderPosTabs();
   renderCart();
 }
 
+function calcTabTotals(tab) {
+  const subtotal = tab.cart.reduce((s, c) => s + c.price * c.quantity, 0);
+  const vat = subtotal * 0.1;
+  let discount = 0;
+  if (tab.promo) {
+    if (tab.promo.type === 'percentage') {
+      discount = (subtotal * tab.promo.discountValue) / 100;
+      if (tab.promo.maxDiscountAmount) discount = Math.min(discount, tab.promo.maxDiscountAmount);
+    } else if (tab.promo.type === 'fixed_amount') {
+      discount = tab.promo.discountValue;
+    }
+  }
+  const grand = Math.max(0, subtotal - discount + vat);
+  return { subtotal, vat, discount, grand };
+}
+
 function renderCart() {
+  const tab = getActiveTab();
   const el = document.getElementById('pos-cart');
-  if (!state.cart.length) {
+  document.getElementById('pos-customer').value = tab.customerId || '';
+  document.getElementById('pos-promo').value = tab.promo?.code || '';
+  document.getElementById('pos-promo-info').textContent = tab.promo ? `✓ Đã áp dụng: ${tab.promo.name}` : '';
+
+  if (!tab.cart.length) {
     el.innerHTML = '<p class="muted-sm">Chưa có sản phẩm trong giỏ hàng.</p>';
     document.getElementById('pos-summary').innerHTML = '<div class="grand">Tổng thanh toán: 0 ₫</div>';
     return;
   }
-  el.innerHTML = state.cart
+  el.innerHTML = tab.cart
     .map(
       (c, idx) => `<div class="cart-item">
         <div><strong>${esc(c.name)}</strong><div class="muted-sm">${fmt(c.price)}</div></div>
@@ -74,33 +131,24 @@ function renderCart() {
   el.querySelectorAll('[data-dec]').forEach((b) =>
     b.addEventListener('click', () => {
       const i = Number(b.dataset.dec);
-      if (state.cart[i].quantity > 1) state.cart[i].quantity -= 1;
-      else state.cart.splice(i, 1);
+      if (tab.cart[i].quantity > 1) tab.cart[i].quantity -= 1;
+      else tab.cart.splice(i, 1);
+      renderPosTabs();
       renderCart();
     })
   );
   el.querySelectorAll('[data-inc]').forEach((b) =>
-    b.addEventListener('click', () => addToCart(state.cart[Number(b.dataset.inc)].product))
+    b.addEventListener('click', () => addToCart(tab.cart[Number(b.dataset.inc)].product))
   );
   el.querySelectorAll('[data-rm]').forEach((b) =>
     b.addEventListener('click', () => {
-      state.cart.splice(Number(b.dataset.rm), 1);
+      tab.cart.splice(Number(b.dataset.rm), 1);
+      renderPosTabs();
       renderCart();
     })
   );
 
-  const subtotal = state.cart.reduce((s, c) => s + c.price * c.quantity, 0);
-  const vat = subtotal * 0.1;
-  let discount = 0;
-  if (state.appliedPromo) {
-    if (state.appliedPromo.type === 'percentage') {
-      discount = (subtotal * state.appliedPromo.discountValue) / 100;
-      if (state.appliedPromo.maxDiscountAmount) discount = Math.min(discount, state.appliedPromo.maxDiscountAmount);
-    } else if (state.appliedPromo.type === 'fixed_amount') {
-      discount = state.appliedPromo.discountValue;
-    }
-  }
-  const grand = Math.max(0, subtotal - discount + vat);
+  const { subtotal, vat, discount, grand } = calcTabTotals(tab);
   const cashRec = Number(document.getElementById('pos-cash-received').value || 0);
   const change = cashRec > grand ? cashRec - grand : 0;
 
@@ -113,52 +161,82 @@ function renderCart() {
   `;
 }
 
+document.getElementById('pos-customer').addEventListener('change', (e) => {
+  getActiveTab().customerId = e.target.value;
+});
 document.getElementById('pos-cash-received').addEventListener('input', renderCart);
 document.getElementById('pos-payment').addEventListener('change', (e) => {
   document.getElementById('cash-received-wrap').classList.toggle('hidden', e.target.value !== 'cash');
 });
 
+document.querySelectorAll('.quick-cash [data-cash]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const val = btn.dataset.cash;
+    const { grand } = calcTabTotals(getActiveTab());
+    document.getElementById('pos-cash-received').value = val === 'exact' ? Math.ceil(grand) : Number(val);
+    renderCart();
+  });
+});
+
 document.getElementById('pos-apply-promo').addEventListener('click', async () => {
+  const tab = getActiveTab();
   const code = document.getElementById('pos-promo').value.trim().toUpperCase();
   if (!code) {
-    state.appliedPromo = null;
-    document.getElementById('pos-promo-info').textContent = '';
+    tab.promo = null;
     return renderCart();
   }
   try {
     const res = await api('/promotions?limit=100');
     const found = (res.data.promotions || []).find((p) => p.code === code && p.isActive);
     if (!found) throw new Error('Mã khuyến mãi không tồn tại hoặc đã tắt');
-    state.appliedPromo = found;
-    document.getElementById('pos-promo-info').textContent = `✓ Đã áp dụng: ${found.name}`;
+    tab.promo = found;
     renderCart();
   } catch (err) {
-    state.appliedPromo = null;
+    tab.promo = null;
     document.getElementById('pos-promo-info').textContent = err.message;
-    renderCart();
   }
 });
 
 document.getElementById('pos-checkout').addEventListener('click', async () => {
-  if (!state.cart.length) return showToast('Giỏ hàng trống', true);
+  const tab = getActiveTab();
+  if (!tab.cart.length) return showToast('Giỏ hàng trống', true);
+  const selectedMethod = document.getElementById('pos-payment').value;
+  const orderPaymentMethod = selectedMethod === 'stripe' ? 'card' : selectedMethod;
+
   try {
     const orderRes = await api('/orders', {
       method: 'POST',
       body: JSON.stringify({
-        items: state.cart.map((c) => ({ product: c.product, quantity: c.quantity })),
-        customer: document.getElementById('pos-customer').value || undefined,
-        promotion: state.appliedPromo?.code || document.getElementById('pos-promo').value.trim() || undefined,
-        paymentMethod: document.getElementById('pos-payment').value
+        items: tab.cart.map((c) => ({ product: c.product, quantity: c.quantity })),
+        customer: tab.customerId || undefined,
+        promotion: tab.promo?.code || document.getElementById('pos-promo').value.trim() || undefined,
+        paymentMethod: orderPaymentMethod
       })
     });
     const orderId = orderRes.data.order._id;
-    const confirmRes = await api(`/orders/${orderId}/confirm`, { method: 'PUT', body: JSON.stringify({}) });
+    let paymentDetails = {};
+
+    if (selectedMethod === 'stripe') {
+      const stripeRes = await api('/payments/stripe/checkout', {
+        method: 'POST',
+        body: JSON.stringify({ orderId })
+      });
+      if (stripeRes.data.checkoutUrl) {
+        window.open(stripeRes.data.checkoutUrl, '_blank');
+      }
+      paymentDetails = { cardTransactionId: stripeRes.data.paymentIntentId || stripeRes.data.sessionId };
+      showToast(stripeRes.message);
+    }
+
+    const confirmRes = await api(`/orders/${orderId}/confirm`, {
+      method: 'PUT',
+      body: JSON.stringify({ paymentDetails })
+    });
     const completedOrder = confirmRes.data.order;
 
-    state.cart = [];
-    state.appliedPromo = null;
-    document.getElementById('pos-promo').value = '';
-    document.getElementById('pos-promo-info').textContent = '';
+    tab.cart = [];
+    tab.promo = null;
+    tab.customerId = '';
     document.getElementById('pos-cash-received').value = '';
     showToast('Thanh toán đơn hàng thành công!');
     await loadProducts();
@@ -180,7 +258,7 @@ function showReceiptModal(order) {
       <div class="center">${fmtDate(order.createdAt)}</div>
       <hr/>
       <div>Thu ngân: ${esc(order.cashierName)}</div>
-      <div>Thanh toán: ${esc(order.paymentMethod)}</div>
+      <div>Thanh toán: ${esc(order.paymentMethod)}${order.paymentDetails?.cardTransactionId ? ` (${esc(order.paymentDetails.cardTransactionId)})` : ''}</div>
       <hr/>
       ${itemsHtml}
       <hr/>
@@ -254,7 +332,7 @@ document.getElementById('ord-status-filter').addEventListener('change', loadOrde
 document.getElementById('ord-pay-filter').addEventListener('change', loadOrders);
 document.getElementById('ord-refresh').addEventListener('click', loadOrders);
 
-// ===== PRODUCTS MODULE =====
+// ===== PRODUCTS MODULE (WITH IMAGE UPLOAD) =====
 async function loadProducts() {
   const search = document.getElementById('prod-search')?.value || '';
   const category = document.getElementById('prod-cat-filter')?.value || '';
@@ -265,9 +343,12 @@ async function loadProducts() {
   const tableEl = document.getElementById('products-table');
   if (tableEl) {
     tableEl.innerHTML = state.products.length
-      ? `<table><tr><th>Mã</th><th>Tên sản phẩm</th><th>Danh mục</th><th>Giá vốn</th><th>Giá bán</th><th>Lãi (%)</th><th>Tồn kho</th><th>Thao tác</th></tr>${state.products
-          .map(
-            (p) => `<tr>
+      ? `<table><tr><th>Ảnh</th><th>Mã</th><th>Tên sản phẩm</th><th>Danh mục</th><th>Giá vốn</th><th>Giá bán</th><th>Lãi (%)</th><th>Tồn kho</th><th>Thao tác</th></tr>${state.products
+          .map((p) => {
+            const imgUrl = p.primaryImage?.url || p.images?.[0]?.url;
+            const imgHtml = imgUrl ? `<img class="thumb" src="${esc(imgUrl)}" alt="" />` : '<span class="pill">No img</span>';
+            return `<tr>
+              <td>${imgHtml}</td>
               <td><strong>${esc(p.code)}</strong></td>
               <td>${esc(p.name)}</td>
               <td>${esc(p.category)}</td>
@@ -275,9 +356,9 @@ async function loadProducts() {
               <td>${fmt(p.sellingPrice)}</td>
               <td>${p.profitMargin || 0}%</td>
               <td><span class="pill ${p.currentStock === 0 ? 'danger' : p.currentStock <= p.minStockLevel ? 'warning' : 'success'}">${p.currentStock}</span></td>
-              <td><button class="btn outline sm" data-edit-prod="${p._id}">Sửa</button></td>
-            </tr>`
-          )
+              <td><button class="btn outline sm" data-edit-prod="${p._id}">Sửa / Ảnh</button></td>
+            </tr>`;
+          })
           .join('')}</table>`
       : '<p class="muted-sm">Chưa có sản phẩm nào.</p>';
 
@@ -317,6 +398,7 @@ function openProductModal(prod) {
       <label>Giá bán <input type="number" id="mp-price" value="${prod?.sellingPrice ?? 10000}" min="1" required /></label>
       <label>Tồn kho hiện tại <input type="number" id="mp-stock" value="${prod?.currentStock ?? 50}" min="0" /></label>
       <label>Tồn tối thiểu <input type="number" id="mp-min" value="${prod?.minStockLevel ?? 10}" min="0" /></label>
+      <label style="grid-column:1/-1;">Upload hình ảnh sản phẩm <input type="file" id="mp-image" accept="image/*" /></label>
       <div class="form-actions"><button type="submit" class="btn primary">${prod ? 'Lưu thay đổi' : 'Tạo sản phẩm'}</button></div>
     </form>
   `);
@@ -333,8 +415,16 @@ function openProductModal(prod) {
       minStockLevel: Number(document.getElementById('mp-min').value)
     };
     try {
-      if (prod) await api(`/products/${prod._id}`, { method: 'PUT', body: JSON.stringify(payload) });
-      else await api('/products', { method: 'POST', body: JSON.stringify(payload) });
+      const saved = prod
+        ? await api(`/products/${prod._id}`, { method: 'PUT', body: JSON.stringify(payload) })
+        : await api('/products', { method: 'POST', body: JSON.stringify(payload) });
+
+      const fileInput = document.getElementById('mp-image');
+      if (fileInput.files?.length) {
+        const fd = new FormData();
+        fd.append('images', fileInput.files[0]);
+        await api(`/products/${saved.data.product._id}/images`, { method: 'POST', body: fd });
+      }
       closeModal();
       showToast(prod ? 'Đã cập nhật sản phẩm' : 'Đã thêm sản phẩm mới');
       loadProducts();
@@ -457,7 +547,7 @@ document.getElementById('btn-open-supplier-modal').addEventListener('click', () 
   });
 });
 
-// ===== CUSTOMERS MODULE =====
+// ===== CUSTOMERS MODULE (WITH PURCHASE HISTORY DRAWER) =====
 async function loadCustomers() {
   const search = document.getElementById('cust-search')?.value || '';
   const tier = document.getElementById('cust-tier-filter')?.value || '';
@@ -468,10 +558,25 @@ async function loadCustomers() {
   const table = document.getElementById('customers-table');
   if (table) {
     table.innerHTML = state.customers.length
-      ? `<table><tr><th>Mã KH</th><th>Họ tên</th><th>SĐT</th><th>Hạng</th><th>Điểm</th><th>Tổng chi tiêu</th></tr>${state.customers
-          .map((c) => `<tr><td>${esc(c.customerCode)}</td><td><strong>${esc(c.lastName)} ${esc(c.firstName)}</strong></td><td>${esc(c.phone)}</td><td><span class="pill info">${esc(c.membershipTier)}</span></td><td>${c.loyaltyPoints}</td><td>${fmt(c.totalSpent)}</td></tr>`)
+      ? `<table><tr><th>Mã KH</th><th>Họ tên</th><th>SĐT</th><th>Hạng</th><th>Điểm</th><th>Tổng chi tiêu</th><th>Thao tác</th></tr>${state.customers
+          .map((c) => `<tr><td>${esc(c.customerCode)}</td><td><strong>${esc(c.lastName)} ${esc(c.firstName)}</strong></td><td>${esc(c.phone)}</td><td><span class="pill info">${esc(c.membershipTier)}</span></td><td>${c.loyaltyPoints}</td><td>${fmt(c.totalSpent)}</td><td><button class="btn outline sm" data-cust-hist="${c._id}">Lịch sử</button></td></tr>`)
           .join('')}</table>`
       : '<p class="muted-sm">Chưa có khách hàng nào.</p>';
+
+    table.querySelectorAll('[data-cust-hist]').forEach((b) =>
+      b.addEventListener('click', async () => {
+        const cust = state.customers.find((x) => x._id === b.dataset.custHist);
+        try {
+          const ordRes = await api(`/orders?customer=${b.dataset.custHist}&limit=20`);
+          const ords = ordRes.data.orders || [];
+          openModal(`Lịch sử mua hàng: ${cust.lastName} ${cust.firstName}`, ords.length
+            ? `<table><tr><th>Mã ĐH</th><th>Ngày</th><th>Tổng tiền</th><th>Trạng thái</th></tr>${ords
+                .map((o) => `<tr><td>${esc(o.orderNumber)}</td><td>${fmtDate(o.createdAt)}</td><td>${fmt(o.totalAmount)}</td><td>${esc(o.status)}</td></tr>`)
+                .join('')}</table>`
+            : '<p class="muted-sm">Khách hàng chưa có đơn hàng nào.</p>');
+        } catch (err) { showToast(err.message, true); }
+      })
+    );
   }
   const posCust = document.getElementById('pos-customer');
   if (posCust) {

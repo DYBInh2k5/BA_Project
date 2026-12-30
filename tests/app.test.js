@@ -45,7 +45,8 @@ describe('Sales Management System API & Models', () => {
       '/api/promotions',
       '/api/reports/sales',
       '/api/users',
-      '/api/audit'
+      '/api/audit',
+      '/api/payments/config'
     ];
     for (const ep of endpoints) {
       const res = await request(app).get(ep);
