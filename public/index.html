@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OMN Retail ERP &amp; POS — Hệ thống Quản lý Bán hàng Chuyên nghiệp</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen" class="auth-wrapper">
+    <div class="auth-shell">
+      <div class="auth-hero">
+        <div class="brand-lg">🏪 OMN Retail ERP</div>
+        <h2>Nền tảng Quản lý Bán hàng &amp; Kho vận Toàn diện</h2>
+        <p>Tích hợp POS bán lẻ, quản lý tồn kho đa chiều, chăm sóc khách hàng Loyalty, khuyến mãi, nhà cung cấp và báo cáo tài chính xuất Excel/PDF.</p>
+        <ul class="feature-list">
+          <li>✓ POS tính tiền nhanh &amp; in hóa đơn tự động</li>
+          <li>✓ Kiểm soát tồn kho thời gian thực &amp; kiểm kê</li>
+          <li>✓ Phân quyền RBAC (Admin, Manager, Cashier, Warehouse)</li>
+          <li>✓ Báo cáo doanh thu &amp; xuất Excel / PDF</li>
+        </ul>
+      </div>
+      <div class="auth-card">
+        <h3>Truy cập hệ thống</h3>
+        <div class="tabs">
+          <button id="tab-login" class="tab active" type="button">Đăng nhập</button>
+          <button id="tab-register" class="tab" type="button">Đăng ký Admin</button>
+        </div>
+        <form id="login-form" class="form">
+          <label>Tên đăng nhập <input type="text" id="login-username" value="admin" required /></label>
+          <label>Mật khẩu <input type="password" id="login-password" value="admin123" required /></label>
+          <button type="submit" class="btn primary full">Đăng nhập hệ thống</button>
+        </form>
+        <form id="register-form" class="form hidden">
+          <label>Họ và tên <input type="text" id="reg-fullname" value="Administrator" required /></label>
+          <label>Tên đăng nhập <input type="text" id="reg-username" value="admin" required /></label>
+          <label>Email <input type="email" id="reg-email" value="admin@example.com" required /></label>
+          <label>Mật khẩu <input type="password" id="reg-password" value="admin123" required /></label>
+          <button type="submit" class="btn primary full">Khởi tạo tài khoản Admin</button>
+        </form>
+        <div id="auth-msg" class="msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-screen" class="app-layout hidden">
+    <aside class="sidebar">
+      <div class="brand-box">
+        <span class="brand-icon">🏪</span>
+        <div>
+          <div class="brand-name">OMN Retail</div>
+          <div class="brand-sub">Enterprise POS &amp; ERP</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <div class="nav-group">KINH DOANH</div>
+        <button class="nav-btn active" data-view="dashboard">📊 Tổng quan</button>
+        <button class="nav-btn" data-view="pos">🛒 Bán hàng (POS)</button>
+        <button class="nav-btn" data-view="orders">🧾 Đơn hàng</button>
+
+        <div class="nav-group">KHO &amp; DANH MỤC</div>
+        <button class="nav-btn" data-view="products">📦 Sản phẩm</button>
+        <button class="nav-btn" data-view="inventory">🏭 Kho hàng &amp; Kiểm kê</button>
+        <button class="nav-btn" data-view="suppliers">🏢 Nhà cung cấp</button>
+
+        <div class="nav-group">KHÁCH HÀNG &amp; KM</div>
+        <button class="nav-btn" data-view="customers">👥 Khách hàng &amp; Loyalty</button>
+        <button class="nav-btn" data-view="promotions">🎁 Khuyến mãi</button>
+
+        <div class="nav-group">BÁO CÁO &amp; QUẢN TRỊ</div>
+        <button class="nav-btn" data-view="reports">📈 Báo cáo &amp; Export</button>
+        <button class="nav-btn" data-view="users">🛡️ Nhân viên &amp; Quyền</button>
+        <button class="nav-btn" data-view="audit">📜 Nhật ký hệ thống</button>
+      </nav>
+
+      <div class="user-box">
+        <div id="user-info" class="user-info"></div>
+        <button id="logout-btn" class="btn outline full sm">Đăng xuất</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="view-title">📊 Tổng quan</h2>
+        </div>
+        <div class="topbar-actions">
+          <button id="seed-btn" class="btn outline sm" type="button" title="Tạo dữ liệu mẫu để trải nghiệm">✨ Dữ liệu mẫu</button>
+          <button id="alert-bell-btn" class="btn outline sm" type="button">🔔 Cảnh báo <span id="alert-count" class="pill danger">0</span></button>
+          <button id="theme-toggle" class="btn outline sm" type="button">🌓 Giao diện</button>
+          <span id="health-badge" class="badge">Checking...</span>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- 1. DASHBOARD -->
+      <section id="view-dashboard" class="view">
+        <div class="stats-grid" id="dashboard-kpis"></div>
+        <div class="charts-grid">
+          <div class="panel">
+            <div class="panel-head"><h3>Doanh thu theo ngày (7 ngày gần nhất)</h3></div>
+            <div id="chart-revenue" class="chart-box"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Cơ cấu phương thức thanh toán</h3></div>
+            <div id="chart-payments" class="chart-box"></div>
+          </div>
+        </div>
+        <div class="charts-grid">
+          <div class="panel">
+            <div class="panel-head"><h3>Top sản phẩm bán chạy</h3></div>
+            <div id="dashboard-top-products"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>⚠️ Cảnh báo tồn kho thấp / hết hàng</h3></div>
+            <div id="low-stock-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. POS -->
+      <section id="view-pos" class="view hidden">
+        <div class="pos-layout">
+          <div class="panel pos-left">
+            <div class="toolbar">
+              <input type="text" id="pos-search" placeholder="🔍 Tìm tên, mã SP hoặc quét mã vạch..." />
+              <select id="pos-cat-filter">
+                <option value="">Tất cả danh mục</option>
+                <option value="beverage">Đồ uống</option>
+                <option value="food">Thực phẩm</option>
+                <option value="electronics">Điện tử</option>
+                <option value="clothing">Thời trang</option>
+                <option value="books">Sách &amp; VPP</option>
+                <option value="health">Sức khỏe</option>
+                <option value="other">Khác</option>
+              </select>
+            </div>
+            <div id="pos-products" class="pos-products"></div>
+          </div>
+
+          <div class="panel pos-right">
+            <div class="panel-head">
+              <h3>🛒 Giỏ hàng hiện tại</h3>
+              <button id="pos-clear" class="btn outline sm" type="button">Làm mới</button>
+            </div>
+            <div id="pos-cart" class="cart-list"></div>
+            <div class="pos-checkout-box">
+              <label>Khách hàng
+                <select id="pos-customer"><option value="">Khách lẻ</option></select>
+              </label>
+              <div class="promo-row">
+                <input type="text" id="pos-promo" placeholder="Mã khuyến mãi (VD: WELCOME10)" />
+                <button id="pos-apply-promo" class="btn outline sm" type="button">Áp dụng</button>
+              </div>
+              <div id="pos-promo-info" class="muted-sm"></div>
+              <label>Phương thức thanh toán
+                <select id="pos-payment">
+                  <option value="cash">Tiền mặt</option>
+                  <option value="card">Thẻ ngân hàng</option>
+                  <option value="transfer">Chuyển khoản QR</option>
+                  <option value="ewallet">Ví điện tử</option>
+                </select>
+              </label>
+              <label id="cash-received-wrap">Tiền khách đưa
+                <input type="number" id="pos-cash-received" placeholder="Nhập số tiền khách đưa" min="0" />
+              </label>
+              <div id="pos-summary" class="pos-summary"></div>
+              <button id="pos-checkout" class="btn primary full lg" type="button">💳 Thanh toán &amp; In hóa đơn</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ORDERS -->
+      <section id="view-orders" class="view hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <select id="ord-status-filter">
+              <option value="">Tất cả trạng thái</option>
+              <option value="completed">Hoàn thành</option>
+              <option value="pending">Chờ xử lý</option>
+              <option value="cancelled">Đã hủy</option>
+              <option value="refunded">Đã hoàn tiền</option>
+            </select>
+            <select id="ord-pay-filter">
+              <option value="">Tất cả thanh toán</option>
+              <option value="cash">Tiền mặt</option>
+              <option value="card">Thẻ</option>
+              <option value="transfer">Chuyển khoản</option>
+              <option value="ewallet">Ví điện tử</option>
+            </select>
+            <button id="ord-refresh" class="btn outline sm" type="button">🔄 Tải lại</button>
+          </div>
+          <div id="orders-table" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 4. PRODUCTS -->
+      <section id="view-products" class="view hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <input type="text" id="prod-search" placeholder="🔍 Tìm theo mã, tên, barcode..." />
+            <select id="prod-cat-filter">
+              <option value="">Tất cả danh mục</option>
+              <option value="beverage">Đồ uống</option>
+              <option value="food">Thực phẩm</option>
+              <option value="electronics">Điện tử</option>
+              <option value="clothing">Thời trang</option>
+              <option value="books">Sách &amp; VPP</option>
+              <option value="health">Sức khỏe</option>
+              <option value="other">Khác</option>
+            </select>
+            <button id="btn-open-product-modal" class="btn primary sm" type="button">+ Thêm sản phẩm</button>
+          </div>
+          <div id="products-table" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 5. INVENTORY -->
+      <section id="view-inventory" class="view hidden">
+        <div class="stats-grid" id="inv-valuation-cards"></div>
+        <div class="panel">
+          <div class="sub-tabs">
+            <button class="sub-tab active" data-invtab="stock">📦 Tồn kho hiện tại</button>
+            <button class="sub-tab" data-invtab="action">🔄 Nhập / Xuất / Kiểm kê</button>
+            <button class="sub-tab" data-invtab="movements">📜 Lịch sử biến động</button>
+          </div>
+          <div id="inv-tab-stock">
+            <div class="toolbar">
+              <input type="text" id="inv-search" placeholder="🔍 Tìm sản phẩm trong kho..." />
+              <select id="inv-status-filter">
+                <option value="">Tất cả trạng thái tồn</option>
+                <option value="low_stock">Sắp hết hàng</option>
+                <option value="out_of_stock">Hết hàng</option>
+              </select>
+            </div>
+            <div id="inventory-table" class="table-wrap"></div>
+          </div>
+          <div id="inv-tab-action" class="hidden">
+            <form id="inventory-form" class="grid-form">
+              <label>Sản phẩm <select id="inv-product" required></select></label>
+              <label>Nghiệp vụ
+                <select id="inv-type">
+                  <option value="in">Nhập hàng vào kho (+)</option>
+                  <option value="out">Xuất hàng khỏi kho (-)</option>
+                  <option value="stocktake">Kiểm kê / Đặt lại tồn kho (=)</option>
+                </select>
+              </label>
+              <label>Số lượng <input type="number" id="inv-qty" min="0" required /></label>
+              <label>Giá vốn đơn vị (nếu nhập) <input type="number" id="inv-cost" min="0" placeholder="Để trống nếu giữ nguyên" /></label>
+              <label>Chứng từ / Tham chiếu <input type="text" id="inv-ref" placeholder="VD: PNK-2026-01" /></label>
+              <label>Lý do / Ghi chú <input type="text" id="inv-reason" placeholder="Nhập lý do hoặc nhà cung cấp" /></label>
+              <div class="form-actions"><button type="submit" class="btn primary">Xác nhận nghiệp vụ kho</button></div>
+            </form>
+          </div>
+          <div id="inv-tab-movements" class="hidden">
+            <div id="movements-table" class="table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. SUPPLIERS -->
+      <section id="view-suppliers" class="view hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <input type="text" id="sup-search" placeholder="🔍 Tìm nhà cung cấp..." />
+            <button id="btn-open-supplier-modal" class="btn primary sm" type="button">+ Thêm nhà cung cấp</button>
+          </div>
+          <div id="suppliers-table" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 7. CUSTOMERS -->
+      <section id="view-customers" class="view hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <input type="text" id="cust-search" placeholder="🔍 Tìm tên, SĐT, mã KH..." />
+            <select id="cust-tier-filter">
+              <option value="">Tất cả hạng</option>
+              <option value="bronze">Bronze</option>
+              <option value="silver">Silver</option>
+              <option value="gold">Gold</option>
+              <option value="platinum">Platinum</option>
+              <option value="diamond">Diamond</option>
+            </select>
+            <button id="btn-open-customer-modal" class="btn primary sm" type="button">+ Thêm khách hàng</button>
+          </div>
+          <div id="customers-table" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 8. PROMOTIONS -->
+      <section id="view-promotions" class="view hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <input type="text" id="promo-search" placeholder="🔍 Tìm mã hoặc tên chương trình..." />
+            <button id="btn-open-promo-modal" class="btn primary sm" type="button">+ Tạo khuyến mãi</button>
+          </div>
+          <div id="promotions-table" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 9. REPORTS -->
+      <section id="view-reports" class="view hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <label class="inline-label">Từ ngày <input type="date" id="rep-start" /></label>
+            <label class="inline-label">Đến ngày <input type="date" id="rep-end" /></label>
+            <select id="rep-group">
+              <option value="day">Theo ngày</option>
+              <option value="month">Theo tháng</option>
+            </select>
+            <button id="rep-run" class="btn primary sm" type="button">📊 Xem báo cáo</button>
+            <button id="rep-export-excel" class="btn outline sm" type="button">📥 Xuất Excel</button>
+            <button id="rep-export-pdf" class="btn outline sm" type="button">📄 Xuất PDF</button>
+          </div>
+          <div id="report-summary" class="stats-grid"></div>
+          <div id="report-table" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 10. USERS -->
+      <section id="view-users" class="view hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <h3>Danh sách nhân sự &amp; phân quyền</h3>
+            <button id="btn-open-user-modal" class="btn primary sm" type="button">+ Thêm nhân viên</button>
+          </div>
+          <div id="users-table" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 11. AUDIT -->
+      <section id="view-audit" class="view hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <h3>Nhật ký thao tác hệ thống</h3>
+            <button id="audit-refresh" class="btn outline sm" type="button">🔄 Tải lại</button>
+          </div>
+          <div id="audit-table" class="table-wrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Chi tiết</h3>
+        <button id="modal-close" class="btn outline sm" type="button">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+  <script src="/modules.js"></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const ActivityLog = require('../models/ActivityLog');
 
 // Middleware xác thực JWT token
 const authenticateToken = async (req, res, next) => {
@@ -166,7 +167,6 @@ const loginRateLimit = async (req, res, next) => {
 // Middleware log hoạt động
 const logActivity = (action, resource) => {
   return (req, res, next) => {
-    // Lưu thông tin để log sau khi response
     req.activityLog = {
       action,
       resource,
@@ -175,15 +175,22 @@ const logActivity = (action, resource) => {
       userAgent: req.get('User-Agent'),
       timestamp: new Date()
     };
-    
-    // Log sau khi response hoàn thành
-    const originalSend = res.send;
-    res.send = function(data) {
-      // Log activity here if needed
-      console.log(`Activity: ${req.user?.username} ${action} ${resource}`);
-      originalSend.call(this, data);
-    };
-    
+
+    res.on('finish', () => {
+      if (process.env.NODE_ENV === 'test') return;
+      ActivityLog.create({
+        user: req.user?.id || null,
+        username: req.user?.username || 'anonymous',
+        action,
+        resource,
+        method: req.method,
+        path: req.originalUrl,
+        statusCode: res.statusCode,
+        ip: req.ip,
+        userAgent: req.get('User-Agent')
+      }).catch((err) => console.error('ActivityLog save error:', err.message));
+    });
+
     next();
   };
 };

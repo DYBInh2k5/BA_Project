@@ -2,6 +2,7 @@ const express = require('express');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
 const Customer = require('../models/Customer');
+const Promotion = require('../models/Promotion');
 const { authenticateToken, requirePermission, logActivity } = require('../middleware/auth');
 
 const router = express.Router();
@@ -236,9 +237,51 @@ router.post('/',
       }
 
       // Apply promotion if provided
+      let discountAmount = 0;
       if (promotion) {
-        // TODO: Validate promotion code and apply discount
-        orderData.promotion = promotion;
+        const promoCode = (typeof promotion === 'string' ? promotion : promotion.code || '').toUpperCase().trim();
+        if (promoCode) {
+          const promoDoc = await Promotion.findOne({ code: promoCode });
+          const now = new Date();
+          if (!promoDoc || !promoDoc.isActive || now < promoDoc.startDate || now > promoDoc.endDate) {
+            return res.status(400).json({
+              success: false,
+              message: 'Mã khuyến mãi không hợp lệ hoặc đã hết hạn'
+            });
+          }
+          if (promoDoc.usageLimit && promoDoc.usageCount >= promoDoc.usageLimit) {
+            return res.status(400).json({
+              success: false,
+              message: 'Mã khuyến mãi đã hết lượt sử dụng'
+            });
+          }
+          if (promoDoc.minOrderAmount && subtotal < promoDoc.minOrderAmount) {
+            return res.status(400).json({
+              success: false,
+              message: `Đơn hàng tối thiểu ${promoDoc.minOrderAmount} để áp dụng mã này`
+            });
+          }
+
+          if (promoDoc.type === 'percentage') {
+            discountAmount = (subtotal * promoDoc.discountValue) / 100;
+            if (promoDoc.maxDiscountAmount) {
+              discountAmount = Math.min(discountAmount, promoDoc.maxDiscountAmount);
+            }
+          } else if (promoDoc.type === 'fixed_amount') {
+            discountAmount = promoDoc.discountValue;
+          }
+
+          orderData.discountAmount = discountAmount;
+          orderData.promotion = {
+            code: promoDoc.code,
+            name: promoDoc.name,
+            discountType: promoDoc.type,
+            discountValue: promoDoc.discountValue
+          };
+
+          promoDoc.usageCount += 1;
+          await promoDoc.save();
+        }
       }
 
       const order = new Order(orderData);

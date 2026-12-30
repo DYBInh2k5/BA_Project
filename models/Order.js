@@ -142,7 +142,7 @@ const orderSchema = new mongoose.Schema({
     },
     discountType: {
       type: String,
-      enum: ['percentage', 'fixed', 'buy_x_get_y']
+      enum: ['percentage', 'fixed', 'fixed_amount', 'buy_x_get_y', 'free_shipping']
     },
     discountValue: {
       type: Number
@@ -237,8 +237,8 @@ orderSchema.virtual('profit').get(function() {
   return this.totalAmount * 0.3;
 });
 
-// Pre-save middleware
-orderSchema.pre('save', function(next) {
+// Pre-validate middleware to ensure calculated fields exist before validation
+orderSchema.pre('validate', function(next) {
   // Auto-generate order number if not provided
   if (!this.orderNumber) {
     const date = new Date();
@@ -246,28 +246,45 @@ orderSchema.pre('save', function(next) {
     const timeStr = Date.now().toString().slice(-6);
     this.orderNumber = `ORD${dateStr}${timeStr}`;
   }
-  
+
+  // Ensure item totals are calculated
+  if (Array.isArray(this.items)) {
+    this.items.forEach(item => {
+      if (item.totalPrice === undefined || item.totalPrice === null) {
+        item.totalPrice = (item.quantity || 0) * (item.unitPrice || 0) - (item.discount || 0);
+      }
+      if (!item.taxAmount && item.totalPrice > 0 && (item.taxRate ?? 0.1) > 0) {
+        item.taxAmount = item.totalPrice * (item.taxRate ?? 0.1);
+      }
+    });
+  }
+
   // Calculate totals
-  this.subtotal = this.items.reduce((sum, item) => sum + item.totalPrice, 0);
-  this.taxAmount = this.items.reduce((sum, item) => sum + item.taxAmount, 0);
-  
+  this.subtotal = (this.items || []).reduce((sum, item) => sum + (item.totalPrice || 0), 0);
+  this.taxAmount = (this.items || []).reduce((sum, item) => sum + (item.taxAmount || 0), 0);
+
   // Apply discount
   if (this.discountPercent > 0) {
     this.discountAmount = (this.subtotal * this.discountPercent) / 100;
   }
-  
-  this.totalAmount = this.subtotal - this.discountAmount + this.taxAmount;
-  
+
+  this.totalAmount = Math.max(0, this.subtotal - (this.discountAmount || 0) + this.taxAmount);
+
+  next();
+});
+
+// Pre-save middleware
+orderSchema.pre('save', function(next) {
   // Set completion timestamp
   if (this.status === 'completed' && !this.completedAt) {
     this.completedAt = new Date();
   }
-  
+
   // Set cancellation timestamp
   if (this.status === 'cancelled' && !this.cancelledAt) {
     this.cancelledAt = new Date();
   }
-  
+
   next();
 });
 

@@ -17,7 +17,7 @@ app.use(cors({
 // Rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
+  max: 1000, // allow rich SPA usage
   message: 'Quá nhiều requests từ IP này, vui lòng thử lại sau.'
 });
 app.use('/api/', limiter);
@@ -28,14 +28,17 @@ app.use(express.urlencoded({ extended: true }));
 
 // Static files
 app.use('/uploads', express.static('uploads'));
+app.use(express.static('public'));
 
 // Database connection
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/sales_management', {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
-.then(() => console.log('✅ Kết nối MongoDB thành công'))
-.catch(err => console.error('❌ Lỗi kết nối MongoDB:', err));
+if (process.env.NODE_ENV !== 'test') {
+  mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/sales_management', {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+  })
+  .then(() => console.log('✅ Kết nối MongoDB thành công'))
+  .catch(err => console.error('❌ Lỗi kết nối MongoDB:', err));
+}
 
 // Routes - Kiểm tra file tồn tại trước khi require
 const fs = require('fs');
@@ -78,6 +81,21 @@ if (fs.existsSync('./routes/promotions.js')) {
 // Users routes
 if (fs.existsSync('./routes/users.js')) {
   app.use('/api/users', require('./routes/users'));
+}
+
+// Suppliers routes
+if (fs.existsSync('./routes/suppliers.js')) {
+  app.use('/api/suppliers', require('./routes/suppliers'));
+}
+
+// Audit routes
+if (fs.existsSync('./routes/audit.js')) {
+  app.use('/api/audit', require('./routes/audit'));
+}
+
+// Seed routes
+if (fs.existsSync('./routes/seed.js')) {
+  app.use('/api/seed', require('./routes/seed'));
 }
 
 // Health check endpoint
@@ -128,8 +146,21 @@ app.use((err, req, res, next) => {
   });
 });
 
-// 404 handler
-app.use('*', (req, res) => {
+// 404 handler for API routes
+app.use('/api/*', (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: 'Endpoint không tồn tại'
+  });
+});
+
+// SPA fallback for frontend
+const path = require('path');
+app.get('*', (req, res) => {
+  const indexPath = path.join(__dirname, 'public', 'index.html');
+  if (fs.existsSync(indexPath)) {
+    return res.sendFile(indexPath);
+  }
   res.status(404).json({
     success: false,
     message: 'Endpoint không tồn tại'
@@ -138,10 +169,12 @@ app.use('*', (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`🚀 Server đang chạy trên port ${PORT}`);
-  console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`🔗 API URL: http://localhost:${PORT}/api`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`🚀 Server đang chạy trên port ${PORT}`);
+    console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`🔗 API URL: http://localhost:${PORT}/api`);
+  });
+}
 
 module.exports = app;

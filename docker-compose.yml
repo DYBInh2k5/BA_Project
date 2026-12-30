@@ -1,0 +1,30 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: sales_mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  app:
+    build: .
+    container_name: sales_app
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/sales_management
+      JWT_SECRET: ${JWT_SECRET:-change_this_production_jwt_secret_key}
+      CLIENT_URL: http://localhost:5000
+    depends_on:
+      - mongo
+    volumes:
+      - uploads_data:/app/uploads
+
+volumes:
+  mongo_data:
+  uploads_data:
